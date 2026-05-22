@@ -1,8 +1,11 @@
 {
     "albums": {
-        "The Great Outdoors": "the-great-outdoors",
-        "Office Space": "office-space",
-        "Boundary Waters": "boundary-waters"
+        "Minneapolis": "minneapolis",
+        "Boundary Waters": "boundary-waters",
+        "California": "california",
+        "Colorado": "colorado",
+        "Flowers": "flowers",
+        "Black & White": "black-and-white"
     },
     "renditionSize": "2048",
     "thumbnailSize": "640"
