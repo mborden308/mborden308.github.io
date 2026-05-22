@@ -128,7 +128,7 @@ async function refreshAccessToken() {
 
         try {
             errorBody = JSON.parse(body);
-        } catch (_) {
+        } catch (parseError) {
             // Non-JSON error body — handled by generic error below.
         }
 
