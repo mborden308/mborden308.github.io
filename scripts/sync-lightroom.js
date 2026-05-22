@@ -129,14 +129,14 @@ async function refreshAccessToken() {
         try {
             parsedErrorBody = JSON.parse(body);
         } catch (parseError) {
-            console.warn(`Warning: Failed to parse token refresh error response as JSON: ${parseError.message}. Falling back to string matching.`);
+            console.warn(`Failed to parse token refresh error response as JSON: ${parseError.message}. Falling back to string matching.`);
         }
 
         if (
             res.statusCode === 400 &&
             (parsedErrorBody?.error === 'access_denied' || body.includes('access_denied'))
         ) {
-            console.warn('Warning: Lightroom token refresh was denied (access_denied).');
+            console.warn('Lightroom token refresh was denied (access_denied).');
             console.warn('Sync skipped. Regenerate LIGHTROOM_REFRESH_TOKEN with "node scripts/auth-helper.js" and update the GitHub Actions secret.');
             return null;
         }
