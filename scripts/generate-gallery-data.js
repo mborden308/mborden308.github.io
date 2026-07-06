@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 
 /**
- * Gallery Data Generator (Manual Fallback)
+ * Gallery Data Generator (Manual Fallback — NOT part of the normal workflow)
  *
- * Scans image folders in assets/images/gallery/ and generates
- * _data/galleries.yml automatically. Use this when you're not
- * using the Lightroom API sync — just drop photos into the
- * appropriate gallery folder and run this script.
+ * scripts/sync-lightroom.js is the sole source of truth for gallery photos
+ * and _data/galleries.yml. This script exists only to keep the galleries.yml
+ * schema consistent if someone ever needs to rebuild it from files already
+ * on disk (e.g. recovering from a corrupted data file) — it is not run as
+ * part of normal site updates and does not fetch or replace real Lightroom
+ * assets.
  *
  * Usage:
  *   node scripts/generate-gallery-data.js
@@ -14,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { getImageDimensions } = require('./image-dimensions');
 
 const config = JSON.parse(
     fs.readFileSync(path.join(__dirname, 'lightroom-config.json'), 'utf8')
@@ -59,17 +62,28 @@ for (const [albumName, gallerySlug] of Object.entries(config.albums)) {
 
     let photos = [];
     if (fs.existsSync(galleryDir)) {
-        const files = fs.readdirSync(galleryDir)
-            .filter((f) => IMAGE_EXTENSIONS.has(path.extname(f).toLowerCase()))
+        const thumbsDir = path.join(galleryDir, 'thumbs');
+        const files = fs.readdirSync(galleryDir, { withFileTypes: true })
+            .filter((entry) => entry.isFile() && IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase()))
+            .map((entry) => entry.name)
             .sort();
 
-        photos = files.map((filename) => ({
-            filename,
-            alt: filenameToAlt(filename, albumName),
-        }));
+        photos = files.map((filename) => {
+            const thumbPath = path.join(thumbsDir, filename);
+            const dims = getImageDimensions(path.join(galleryDir, filename));
+            return {
+                filename,
+                thumb: fs.existsSync(thumbPath) ? `thumbs/${filename}` : '',
+                alt: filenameToAlt(filename, albumName),
+                width: dims ? dims.width : null,
+                height: dims ? dims.height : null,
+            };
+        });
     }
 
     const cover = existing.cover || (photos.length > 0 ? photos[0].filename : '');
+    const coverPhoto = photos.find((p) => p.filename === cover) || null;
+    const coverThumb = coverPhoto && coverPhoto.thumb ? coverPhoto.thumb : '';
 
     console.log(`${albumName} (${gallerySlug}): ${photos.length} photos`);
 
@@ -77,13 +91,19 @@ for (const [albumName, gallerySlug] of Object.entries(config.albums)) {
     yaml += `  slug: "${gallerySlug}"\n`;
     yaml += `  description: "${description}"\n`;
     yaml += `  cover: "${cover}"\n`;
+    yaml += `  cover_thumb: "${coverThumb}"\n`;
     if (photos.length === 0) {
         yaml += '  photos: []\n';
     } else {
         yaml += '  photos:\n';
         for (const photo of photos) {
             yaml += `    - filename: "${photo.filename}"\n`;
+            yaml += `      thumb: "${photo.thumb}"\n`;
             yaml += `      alt: "${photo.alt}"\n`;
+            if (photo.width && photo.height) {
+                yaml += `      width: ${photo.width}\n`;
+                yaml += `      height: ${photo.height}\n`;
+            }
         }
     }
     yaml += '\n';
@@ -99,6 +119,12 @@ console.log('Done!');
  */
 function filenameToAlt(filename, fallback) {
     const name = path.basename(filename, path.extname(filename));
+
+    // Lightroom asset-ID filenames are opaque hex hashes — no words to extract
+    if (/^[0-9a-f]{16,}$/i.test(name)) {
+        return fallback + ' photograph';
+    }
+
     const words = name
         .replace(/[_-]+/g, ' ')
         .replace(/([a-z])([A-Z])/g, '$1 $2')

@@ -10,6 +10,8 @@
     var prevBtn = document.getElementById('lightboxPrev');
     var nextBtn = document.getElementById('lightboxNext');
 
+    var focusOrder = [closeBtn, prevBtn, nextBtn];
+
     var currentIndex = 0;
     var currentImages = [];
     var previousFocus = null;
@@ -31,7 +33,7 @@
             var caption = item.querySelector('.gallery-caption');
             if (img) {
                 currentImages.push({
-                    src: img.src,
+                    src: img.dataset.full || img.src,
                     alt: img.alt,
                     caption: caption ? caption.textContent : ''
                 });
@@ -51,14 +53,33 @@
     function showImage() {
         if (!currentImages[currentIndex]) return;
         var img = currentImages[currentIndex];
+
+        lightboxImg.classList.add('is-loading');
         lightboxImg.src = img.src;
         lightboxImg.alt = img.alt;
-        lightboxCaption.textContent = img.caption;
+        lightboxCaption.textContent = img.caption || img.alt;
         lightboxCounter.textContent = (currentIndex + 1) + ' / ' + currentImages.length;
 
-        // Hide prev/next at boundaries (or wrap)
-        prevBtn.style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
-        nextBtn.style.visibility = currentIndex === currentImages.length - 1 ? 'hidden' : 'visible';
+        // Crossfade in once the new image has decoded (skipped entirely
+        // when reduced-motion zeroes the transition duration in CSS)
+        requestAnimationFrame(function () {
+            lightboxImg.classList.remove('is-loading');
+        });
+
+        preloadAdjacent();
+    }
+
+    function preloadAdjacent() {
+        var length = currentImages.length;
+        if (length < 2) return;
+
+        var nextIdx = (currentIndex + 1) % length;
+        var prevIdx = (currentIndex - 1 + length) % length;
+
+        [nextIdx, prevIdx].forEach(function (idx) {
+            var preload = new Image();
+            preload.src = currentImages[idx].src;
+        });
     }
 
     function closeLightbox() {
@@ -71,17 +92,13 @@
     }
 
     function prevImage() {
-        if (currentIndex > 0) {
-            currentIndex--;
-            showImage();
-        }
+        currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;
+        showImage();
     }
 
     function nextImage() {
-        if (currentIndex < currentImages.length - 1) {
-            currentIndex++;
-            showImage();
-        }
+        currentIndex = (currentIndex + 1) % currentImages.length;
+        showImage();
     }
 
     // Event Listeners
@@ -115,13 +132,12 @@
                 nextImage();
                 break;
             case 'Tab':
-                // Focus trap within lightbox
+                // Focus trap: cycle close -> prev -> next -> close (and reverse)
                 e.preventDefault();
-                if (e.shiftKey) {
-                    prevBtn.focus();
-                } else {
-                    nextBtn.focus();
-                }
+                var currentPos = focusOrder.indexOf(document.activeElement);
+                var delta = e.shiftKey ? -1 : 1;
+                var nextPos = (currentPos + delta + focusOrder.length) % focusOrder.length;
+                focusOrder[nextPos].focus();
                 break;
         }
     });

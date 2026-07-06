@@ -51,7 +51,8 @@
         filter: brightness(0.9);
     }
 
-    &:hover img {
+    &:hover img,
+    &:focus-visible img {
         transform: scale(1.03);
         filter: brightness(1);
     }
@@ -69,7 +70,8 @@
         pointer-events: none;
     }
 
-    &:hover::after {
+    &:hover::after,
+    &:focus-visible::after {
         opacity: 1;
     }
 
@@ -88,7 +90,8 @@
         pointer-events: none;
     }
 
-    &:hover .gallery-caption {
+    &:hover .gallery-caption,
+    &:focus-visible .gallery-caption {
         opacity: 1;
         transform: translateY(0);
     }
@@ -136,12 +139,20 @@
 
 .preview-card {
     position: relative;
+    display: block;
     overflow: hidden;
     border-radius: $border-radius;
     aspect-ratio: 4 / 3;
+    transition: transform $transition-slow, box-shadow $transition-slow;
 
     @media (min-width: $bp-md) {
         aspect-ratio: 3 / 4;
+    }
+
+    &:hover,
+    &:focus-visible {
+        transform: translateY(-4px);
+        box-shadow: $shadow-lift;
     }
 
     img {
@@ -151,7 +162,8 @@
         transition: transform 0.8s ease;
     }
 
-    &:hover img {
+    &:hover img,
+    &:focus-visible img {
         transform: scale(1.05);
     }
 
@@ -178,7 +190,7 @@
 
     .preview-title {
         font-family: $font-heading;
-        font-size: 1.5rem;
+        font-size: 1.75rem;
         color: $color-text;
         margin-bottom: $space-xs;
     }
@@ -188,5 +200,26 @@
         color: $color-text-muted;
         text-transform: uppercase;
         letter-spacing: 0.1em;
+        transition: color $transition;
     }
+
+    &:hover .preview-count,
+    &:focus-visible .preview-count {
+        color: $color-accent;
+    }
+}
+
+.preview-card--empty {
+    cursor: default;
+}
+
+.preview-card__placeholder {
+    width: 100%;
+    height: 100%;
+    background: $color-surface;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $color-text-muted;
+    font-size: 1rem;
 }

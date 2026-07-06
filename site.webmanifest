@@ -1,0 +1,14 @@
+{
+    "name": "Michael Borden Photography",
+    "short_name": "M. Borden Photo",
+    "icons": [
+        {
+            "src": "/assets/images/logo.png",
+            "sizes": "820x679",
+            "type": "image/png"
+        }
+    ],
+    "background_color": "#0d0d0d",
+    "theme_color": "#0d0d0d",
+    "display": "browser"
+}

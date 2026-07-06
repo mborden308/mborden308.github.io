@@ -3,9 +3,13 @@
 /**
  * Adobe Lightroom → Jekyll Gallery Sync Script
  *
- * Fetches albums from Adobe Lightroom CC via the API,
- * downloads photo renditions, and generates _data/galleries.yml
- * for the Jekyll site.
+ * Fetches albums from Adobe Lightroom CC via the API, downloads both
+ * the full-size (config.renditionSize) and thumbnail (config.thumbnailSize)
+ * renditions, records real image dimensions, and generates
+ * _data/galleries.yml for the Jekyll site.
+ *
+ * This is the sole source of truth for gallery photos and galleries.yml.
+ * Do not hand-edit galleries.yml or populate it from local files.
  *
  * Environment variables required:
  *   LIGHTROOM_API_KEY       - Adobe Developer Console Client ID
@@ -19,6 +23,7 @@
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
+const { getImageDimensions } = require('./image-dimensions');
 
 // ======================
 // Configuration
@@ -209,6 +214,7 @@ async function main() {
                 slug: gallerySlug,
                 description: '',
                 cover: '',
+                cover_thumb: '',
                 photos: [],
             });
             continue;
@@ -223,10 +229,12 @@ async function main() {
         console.log(`  Found ${assets.length} assets in album.`);
 
         const galleryDir = path.join(GALLERY_DIR, gallerySlug);
+        const thumbsDir = path.join(galleryDir, 'thumbs');
         fs.mkdirSync(galleryDir, { recursive: true });
 
         // Track which files should exist (for cleanup)
         const expectedFiles = new Set();
+        const expectedThumbs = new Set();
         const photos = [];
 
         for (let i = 0; i < assets.length; i++) {
@@ -246,6 +254,7 @@ async function main() {
             expectedFiles.add(filename);
 
             const destPath = path.join(galleryDir, filename);
+            const thumbPath = path.join(thumbsDir, filename);
 
             // Extract caption/alt text
             let alt = '';
@@ -256,7 +265,7 @@ async function main() {
                 alt = albumName + ' photograph';
             }
 
-            // Download rendition if not already present
+            // Download full rendition if not already present
             if (!fs.existsSync(destPath)) {
                 console.log(`  Downloading: ${filename}`);
                 const renditionEndpoint = `/v2/catalogs/${catalogId}/assets/${assetId}/renditions/${config.renditionSize}`;
@@ -265,25 +274,60 @@ async function main() {
                 console.log(`  Exists: ${filename}`);
             }
 
-            photos.push({ filename, alt });
+            // Download thumbnail rendition if not already present (independent of full)
+            let hasThumb = fs.existsSync(thumbPath);
+            if (!hasThumb) {
+                console.log(`  Downloading thumb: ${filename}`);
+                const thumbEndpoint = `/v2/catalogs/${catalogId}/assets/${assetId}/renditions/${config.thumbnailSize}`;
+                hasThumb = await downloadRendition(thumbEndpoint, accessToken, thumbPath);
+                if (!hasThumb) {
+                    console.warn(`  Warning: thumbnail download failed for ${filename}; falling back to full size in templates.`);
+                }
+            }
+            if (hasThumb) expectedThumbs.add(filename);
+
+            // Dimensions come from the downloaded full-size file (no extra API calls)
+            const dims = fs.existsSync(destPath) ? getImageDimensions(destPath) : null;
+
+            photos.push({
+                filename,
+                thumb: hasThumb ? `thumbs/${filename}` : '',
+                alt,
+                width: dims ? dims.width : null,
+                height: dims ? dims.height : null,
+            });
         }
 
-        // Remove photos no longer in the album
+        // Remove photos no longer in the album (files only, never directories)
         if (fs.existsSync(galleryDir)) {
-            const existingFiles = fs.readdirSync(galleryDir);
-            for (const file of existingFiles) {
-                if (!expectedFiles.has(file)) {
-                    console.log(`  Removing: ${file} (no longer in album)`);
-                    fs.unlinkSync(path.join(galleryDir, file));
+            const entries = fs.readdirSync(galleryDir, { withFileTypes: true });
+            for (const entry of entries) {
+                if (entry.isFile() && !expectedFiles.has(entry.name)) {
+                    console.log(`  Removing: ${entry.name} (no longer in album)`);
+                    fs.unlinkSync(path.join(galleryDir, entry.name));
                 }
             }
         }
+
+        // Remove orphaned thumbnails the same way
+        if (fs.existsSync(thumbsDir)) {
+            const thumbEntries = fs.readdirSync(thumbsDir, { withFileTypes: true });
+            for (const entry of thumbEntries) {
+                if (entry.isFile() && !expectedThumbs.has(entry.name)) {
+                    console.log(`  Removing thumb: ${entry.name} (no longer in album)`);
+                    fs.unlinkSync(path.join(thumbsDir, entry.name));
+                }
+            }
+        }
+
+        const coverPhoto = photos.length > 0 ? photos[0] : null;
 
         galleriesData.push({
             name: albumName,
             slug: gallerySlug,
             description: '',
-            cover: photos.length > 0 ? photos[0].filename : '',
+            cover: coverPhoto ? coverPhoto.filename : '',
+            cover_thumb: coverPhoto && coverPhoto.thumb ? coverPhoto.thumb : '',
             photos,
         });
     }
@@ -295,13 +339,19 @@ async function main() {
         yaml += `  slug: "${gallery.slug}"\n`;
         yaml += `  description: "${gallery.description}"\n`;
         yaml += `  cover: "${gallery.cover}"\n`;
+        yaml += `  cover_thumb: "${gallery.cover_thumb}"\n`;
         if (gallery.photos.length === 0) {
             yaml += '  photos: []\n';
         } else {
             yaml += '  photos:\n';
             for (const photo of gallery.photos) {
                 yaml += `    - filename: "${photo.filename}"\n`;
+                yaml += `      thumb: "${photo.thumb}"\n`;
                 yaml += `      alt: "${photo.alt}"\n`;
+                if (photo.width && photo.height) {
+                    yaml += `      width: ${photo.width}\n`;
+                    yaml += `      height: ${photo.height}\n`;
+                }
             }
         }
         yaml += '\n';

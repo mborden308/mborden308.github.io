@@ -13,6 +13,7 @@ permalink: /contact/
     </p>
 
     <div class="social-links">
+        {% if site.social.instagram and site.social.instagram != "#" %}
         <a href="{{ site.social.instagram }}" target="_blank" rel="noopener noreferrer" class="social-link"
             aria-label="Instagram">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -21,6 +22,8 @@ permalink: /contact/
             </svg>
             <span>Instagram</span>
         </a>
+        {% endif %}
+        {% if site.social.facebook and site.social.facebook != "#" %}
         <a href="{{ site.social.facebook }}" target="_blank" rel="noopener noreferrer" class="social-link"
             aria-label="Facebook">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -29,9 +32,29 @@ permalink: /contact/
             </svg>
             <span>Facebook</span>
         </a>
+        {% endif %}
     </div>
 
+    {% if site.formspree_id and site.formspree_id != "" %}
+    <form class="contact-form" action="https://formspree.io/f/{{ site.formspree_id }}" method="POST">
+        <div class="form-field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+        </div>
+        <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off">
+        <button type="submit" class="form-submit">Send Message</button>
+    </form>
+    {% else %}
     <div class="contact-email">
         <a href="mailto:{{ site.social.email }}">{{ site.social.email }}</a>
     </div>
+    {% endif %}
 </section>

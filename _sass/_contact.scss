@@ -78,3 +78,65 @@
         }
     }
 }
+
+// ======================
+// Contact Form
+// ======================
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+    margin-top: $space-lg;
+    padding-top: $space-xl;
+    border-top: 1px solid $color-border;
+    text-align: left;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: $space-xs;
+
+    label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: $color-text-muted;
+    }
+
+    input,
+    textarea {
+        font: inherit;
+        color: $color-text;
+        background: $color-surface;
+        border: 1px solid $color-border;
+        border-radius: $border-radius;
+        padding: $space-sm $space-md;
+        transition: border-color $transition;
+        resize: vertical;
+
+        &:focus {
+            outline: none;
+            border-color: $color-accent;
+        }
+    }
+}
+
+.form-submit {
+    align-self: flex-start;
+    font: inherit;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $color-bg;
+    background: $color-accent;
+    border: none;
+    border-radius: $border-radius;
+    padding: $space-sm $space-xl;
+    cursor: pointer;
+    transition: opacity $transition;
+
+    &:hover {
+        opacity: 0.85;
+    }
+}

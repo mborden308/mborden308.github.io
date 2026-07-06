@@ -181,7 +181,20 @@
             color: $color-text;
             background: $color-surface-alt;
         }
+
+        &[aria-current="page"] {
+            color: $color-accent;
+        }
     }
+}
+
+.nav-badge {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $color-text-muted;
+    margin-left: $space-xs;
+    opacity: 0.7;
 }
 
 // ======================

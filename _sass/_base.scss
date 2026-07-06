@@ -70,6 +70,19 @@ a {
 }
 
 // ======================
+// Focus States
+// ======================
+:focus-visible {
+    outline: $focus-ring;
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+// ======================
 // Images
 // ======================
 img {
@@ -101,6 +114,46 @@ img {
 }
 
 // ======================
+// Scroll Reveal (opt-in via JS; no-JS/reduced-motion users see everything)
+// Fade-only: .preview-card and .gallery-item already use `transform` for
+// hover/focus lift and scale, so reveal avoids `transform` entirely to
+// keep those interactions unaffected once an element is revealed.
+// ======================
+body.reveal-ready {
+
+    .preview-card,
+    .gallery-item,
+    .section-title {
+        opacity: 0;
+        transition: opacity 0.6s $ease-out-soft;
+        transition-delay: calc(min(var(--reveal-i, 0), 5) * 60ms);
+
+        &.is-visible {
+            opacity: 1;
+        }
+    }
+}
+
+// ======================
+// Reduced Motion
+// ======================
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+// ======================
 // Section Spacing
 // ======================
 .section {
@@ -110,10 +163,19 @@ img {
 .section-title {
     text-align: center;
     margin-bottom: $space-xl;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.25em;
     text-transform: uppercase;
     font-size: 1rem;
     font-family: $font-body;
     font-weight: 300;
     color: $color-text-muted;
+
+    &::after {
+        content: '';
+        display: block;
+        width: 32px;
+        height: 1px;
+        margin: $space-md auto 0;
+        background: $color-accent;
+    }
 }

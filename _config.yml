@@ -3,6 +3,7 @@ title: Michael Borden Photography
 description: "Landscape and urban photography portfolio by Michael Borden"
 url: "https://michaelbordenphotography.com"
 baseurl: ""
+logo: /assets/images/logo.png
 
 # Build Settings
 markdown: kramdown
@@ -28,6 +29,8 @@ exclude:
   - README.md
   - agent-instructions.md
   - Photos
+  - plan.md
+  - docs
   - "*.ps1"
 
 # Default front matter
@@ -43,3 +46,7 @@ social:
   instagram: "#"
   facebook: "#"
   email: "hello@michaelbordenphotography.com"
+
+# Contact form (Formspree). Leave blank to show a mailto link instead.
+# See docs/google-analytics-setup.md appendix for setup steps.
+formspree_id: ""

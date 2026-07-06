@@ -1,0 +1,19 @@
+---
+layout: default
+title: Page Not Found
+permalink: /404.html
+sitemap: false
+---
+
+<section class="not-found">
+    <h1>Lost in the Dark</h1>
+    <p>The page you're looking for doesn't exist.</p>
+    <a href="{{ '/' | relative_url }}" class="not-found-link">Return Home</a>
+    <div class="not-found-galleries">
+        {% for gallery in site.data.galleries %}
+        {% if gallery.photos.size > 0 %}
+        <a href="{{ '/' | append: gallery.slug | append: '/' | relative_url }}">{{ gallery.name }}</a>
+        {% endif %}
+        {% endfor %}
+    </div>
+</section>

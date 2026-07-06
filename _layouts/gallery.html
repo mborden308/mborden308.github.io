@@ -20,11 +20,24 @@ layout: default
 {% if gallery and gallery.photos.size > 0 %}
 <div class="gallery-grid">
     {% for photo in gallery.photos %}
+    {% assign full_url = '/assets/images/gallery/' | append: gallery_slug | append: '/' | append: photo.filename | relative_url %}
+    {% assign img_src = full_url %}
+    {% assign img_srcset = '' %}
+    {% if photo.thumb and photo.thumb != '' %}
+    {% assign thumb_url = '/assets/images/gallery/' | append: gallery_slug | append: '/' | append: photo.thumb | relative_url %}
+    {% assign img_src = thumb_url %}
+    {% assign img_srcset = thumb_url | append: ' 640w, ' | append: full_url | append: ' 2048w' %}
+    {% endif %}
     <div class="gallery-item" onclick="openLightbox({{ forloop.index0 }}, '{{ gallery_slug }}')" role="button"
         tabindex="0" aria-label="View {{ photo.alt | default: photo.filename }}"
-        onkeydown="if(event.key==='Enter')openLightbox({{ forloop.index0 }}, '{{ gallery_slug }}')">
-        <img src="{{ '/assets/images/gallery/' | append: gallery_slug | append: '/' | append: photo.filename | relative_url }}"
-            alt="{{ photo.alt | default: 'Landscape photograph' }}" loading="lazy" width="800" height="600">
+        onkeydown="if(event.key==='Enter')openLightbox({{ forloop.index0 }}, '{{ gallery_slug }}')"
+        style="--reveal-i: {{ forloop.index0 }};">
+        <img src="{{ img_src }}"
+            {% if img_srcset != '' %}srcset="{{ img_srcset }}" sizes="(min-width: 1024px) 440px, (min-width: 576px) 50vw, 100vw"{% endif %}
+            data-full="{{ full_url }}"
+            alt="{{ photo.alt | default: 'Landscape photograph' }}"
+            {% if forloop.index <= 3 %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+            width="{{ photo.width | default: 800 }}" height="{{ photo.height | default: 600 }}">
         {% if photo.caption %}
         <span class="gallery-caption">{{ photo.caption }}</span>
         {% endif %}

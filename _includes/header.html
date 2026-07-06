@@ -4,25 +4,33 @@
 
         <!-- Desktop Nav -->
         <ul class="nav-links">
-            <li><a href="{{ '/' | relative_url }}" class="nav-link{% if page.url == '/' %} active{% endif %}">Home</a>
+            <li><a href="{{ '/' | relative_url }}" class="nav-link{% if page.url == '/' %} active{% endif %}"
+                    {% if page.url == '/' %}aria-current="page"{% endif %}>Home</a>
             </li>
+            {% assign gallery_active = false %}
+            {% for gallery in site.data.galleries %}
+            {% if page.url == '/' | append: gallery.slug | append: '/' %}{% assign gallery_active = true %}{% endif %}
+            {% endfor %}
             <li class="nav-dropdown" id="galleryDropdown">
-                <button class="nav-link dropdown-toggle" aria-expanded="false" aria-haspopup="true">Galleries</button>
+                <button class="nav-link dropdown-toggle{% if gallery_active %} active{% endif %}"
+                    aria-expanded="false" aria-haspopup="true">Galleries</button>
                 <div class="dropdown-menu" role="menu">
-                    <a href="{{ '/minneapolis/' | relative_url }}" class="dropdown-item" role="menuitem">Minneapolis</a>
-                    <a href="{{ '/boundary-waters/' | relative_url }}" class="dropdown-item" role="menuitem">Boundary
-                        Waters</a>
-                    <a href="{{ '/california/' | relative_url }}" class="dropdown-item" role="menuitem">California</a>
-                    <a href="{{ '/colorado/' | relative_url }}" class="dropdown-item" role="menuitem">Colorado</a>
-                    <a href="{{ '/flowers/' | relative_url }}" class="dropdown-item" role="menuitem">Flowers</a>
-                    <a href="{{ '/black-and-white/' | relative_url }}" class="dropdown-item" role="menuitem">Black &amp;
-                        White</a>
+                    {% for gallery in site.data.galleries %}
+                    <a href="{{ '/' | append: gallery.slug | append: '/' | relative_url }}" class="dropdown-item"
+                        role="menuitem"
+                        {% if page.url == '/' | append: gallery.slug | append: '/' %}aria-current="page"{% endif %}>
+                        {{ gallery.name }}
+                        {% if gallery.photos.size == 0 %}<span class="nav-badge">soon</span>{% endif %}
+                    </a>
+                    {% endfor %}
                 </div>
             </li>
             <li><a href="{{ '/about/' | relative_url }}"
-                    class="nav-link{% if page.url == '/about/' %} active{% endif %}">About</a></li>
+                    class="nav-link{% if page.url == '/about/' %} active{% endif %}"
+                    {% if page.url == '/about/' %}aria-current="page"{% endif %}>About</a></li>
             <li><a href="{{ '/contact/' | relative_url }}"
-                    class="nav-link{% if page.url == '/contact/' %} active{% endif %}">Contact</a></li>
+                    class="nav-link{% if page.url == '/contact/' %} active{% endif %}"
+                    {% if page.url == '/contact/' %}aria-current="page"{% endif %}>Contact</a></li>
         </ul>
 
         <!-- Mobile Hamburger -->
@@ -40,12 +48,12 @@
     <div class="mobile-divider"></div>
     <span class="mobile-link">Galleries</span>
     <div class="mobile-sub-links">
-        <a href="{{ '/minneapolis/' | relative_url }}" class="mobile-sub-link">Minneapolis</a>
-        <a href="{{ '/boundary-waters/' | relative_url }}" class="mobile-sub-link">Boundary Waters</a>
-        <a href="{{ '/california/' | relative_url }}" class="mobile-sub-link">California</a>
-        <a href="{{ '/colorado/' | relative_url }}" class="mobile-sub-link">Colorado</a>
-        <a href="{{ '/flowers/' | relative_url }}" class="mobile-sub-link">Flowers</a>
-        <a href="{{ '/black-and-white/' | relative_url }}" class="mobile-sub-link">Black &amp; White</a>
+        {% for gallery in site.data.galleries %}
+        <a href="{{ '/' | append: gallery.slug | append: '/' | relative_url }}" class="mobile-sub-link">
+            {{ gallery.name }}
+            {% if gallery.photos.size == 0 %}<span class="nav-badge">soon</span>{% endif %}
+        </a>
+        {% endfor %}
     </div>
     <div class="mobile-divider"></div>
     <a href="{{ '/about/' | relative_url }}" class="mobile-link">About</a>

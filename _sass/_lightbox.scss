@@ -12,6 +12,12 @@
     opacity: 0;
     transition: opacity 0.3s ease;
 
+    @supports (backdrop-filter: blur(8px)) {
+        background: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+
     &.active {
         display: flex;
         opacity: 1;
@@ -41,6 +47,12 @@
         border-radius: 2px;
         user-select: none;
         -webkit-user-drag: none;
+        opacity: 1;
+        transition: opacity 0.2s ease;
+
+        &.is-loading {
+            opacity: 0;
+        }
     }
 }
 
@@ -118,9 +130,10 @@
     bottom: $space-lg;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: $color-text-muted;
     letter-spacing: 0.15em;
+    text-transform: uppercase;
     font-family: $font-body;
     z-index: 1010;
 }

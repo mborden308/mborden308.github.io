@@ -24,19 +24,25 @@ and the energy of city life."
     <div class="gallery-previews">
         {% for gallery in site.data.galleries %}
         {% if gallery.photos.size > 0 %}
-        <a href="{{ '/' | append: gallery.slug | append: '/' | relative_url }}" class="preview-card">
-            <img src="{{ '/assets/images/gallery/' | append: gallery.slug | append: '/' | append: gallery.cover | relative_url }}"
-                alt="{{ gallery.name }}" loading="lazy">
+        {% assign cover_photo = null %}
+        {% for p in gallery.photos %}{% if p.filename == gallery.cover %}{% assign cover_photo = p %}{% break %}{% endif %}{% endfor %}
+        {% assign cover_src = '/assets/images/gallery/' | append: gallery.slug | append: '/' | append: gallery.cover | relative_url %}
+        {% if gallery.cover_thumb and gallery.cover_thumb != '' %}
+        {% assign cover_src = '/assets/images/gallery/' | append: gallery.slug | append: '/' | append: gallery.cover_thumb | relative_url %}
+        {% endif %}
+        <a href="{{ '/' | append: gallery.slug | append: '/' | relative_url }}" class="preview-card"
+            style="--reveal-i: {{ forloop.index0 }};">
+            <img src="{{ cover_src }}" alt="{{ gallery.name }}" loading="lazy"
+                width="{{ cover_photo.width | default: 800 }}" height="{{ cover_photo.height | default: 600 }}">
             <div class="preview-overlay">
                 <span class="preview-title">{{ gallery.name }}</span>
                 <span class="preview-count">{{ gallery.photos | size }} photographs</span>
             </div>
         </a>
         {% else %}
-        <div class="preview-card" style="cursor: default;">
-            <div
-                style="width:100%;height:100%;background:#1a1a1a;display:flex;align-items:center;justify-content:center;">
-                <span style="color:#666;font-size:1rem;">Coming Soon</span>
+        <div class="preview-card preview-card--empty" style="--reveal-i: {{ forloop.index0 }};">
+            <div class="preview-card__placeholder">
+                <span>Coming Soon</span>
             </div>
             <div class="preview-overlay">
                 <span class="preview-title">{{ gallery.name }}</span>
