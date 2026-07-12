@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/guard-galleries.js",
+            "statusMessage": "Checking galleries.yml guard"
+          }
+        ]
+      }
+    ]
+  }
+}

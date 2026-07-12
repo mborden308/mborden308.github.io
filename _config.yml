@@ -41,10 +41,13 @@ defaults:
       layout: default
       image: /assets/images/hero/header1.jpg
 
+# Analytics (GA4). Snippet only ships in production builds — see _includes/analytics.html.
+google_analytics: "G-26GRRHM4MY"
+
 # Social
 social:
-  instagram: "#"
-  facebook: "#"
+  instagram: "https://www.instagram.com/therealmikeborden/"
+  facebook: "https://www.facebook.com/profile.php?id=61562694550284"
   email: "hello@michaelbordenphotography.com"
 
 # Contact form (Formspree). Leave blank to show a mailto link instead.

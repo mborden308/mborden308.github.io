@@ -44,6 +44,9 @@
 
         previousFocus = document.activeElement;
         currentIndex = index;
+        if (typeof gtag === 'function') {
+            gtag('event', 'lightbox_open', { image_index: index, gallery_slug: gallerySlug });
+        }
         showImage();
         lightbox.classList.add('active');
         document.body.style.overflow = 'hidden';
@@ -59,6 +62,10 @@
         lightboxImg.alt = img.alt;
         lightboxCaption.textContent = img.caption || img.alt;
         lightboxCounter.textContent = (currentIndex + 1) + ' / ' + currentImages.length;
+
+        if (typeof gtag === 'function') {
+            gtag('event', 'lightbox_image_view', { image_file: img.src });
+        }
 
         // Crossfade in once the new image has decoded (skipped entirely
         // when reduced-motion zeroes the transition duration in CSS)

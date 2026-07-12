@@ -1,6 +1,12 @@
 ---
 layout: default
 ---
+<script>
+    if (typeof gtag === 'function') {
+        gtag('event', 'gallery_view', { gallery_name: '{{ page.gallery_title }}' });
+    }
+</script>
+
 <div class="gallery-header">
     <h1>{{ page.gallery_title }}</h1>
     {% if page.gallery_description %}
