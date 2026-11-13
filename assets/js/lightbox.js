@@ -1,180 +1,142 @@
 // ======================
 // Lightbox System
 // ======================
+// Gallery items are real links to the full image; clicks are intercepted here.
 (function () {
-    var lightbox = document.getElementById('lightbox');
-    var lightboxImg = document.getElementById('lightboxImg');
-    var lightboxCaption = document.getElementById('lightboxCaption');
-    var lightboxCounter = document.getElementById('lightboxCounter');
-    var closeBtn = document.getElementById('lightboxClose');
-    var prevBtn = document.getElementById('lightboxPrev');
-    var nextBtn = document.getElementById('lightboxNext');
+    var lb = document.getElementById('lightbox');
+    var grid = document.querySelector('.gallery-grid');
+    if (!lb || !grid) return;
 
-    var focusOrder = [closeBtn, prevBtn, nextBtn];
+    var root = document.documentElement;
+    var stage = document.getElementById('lbStage');
+    var img = document.getElementById('lbImg');
+    var caption = document.getElementById('lbCaption');
+    var counter = document.getElementById('lbCounter');
+    var closeBtn = document.getElementById('lbClose');
+    var prevBtn = document.getElementById('lbPrev');
+    var nextBtn = document.getElementById('lbNext');
+    var inquire = document.getElementById('lbInquire');
 
-    var currentIndex = 0;
-    var currentImages = [];
-    var previousFocus = null;
+    var items = [].slice.call(grid.querySelectorAll('.gallery-item'));
+    var behind = [].slice.call(document.querySelectorAll('header, main, footer, .mobile-menu'));
+    var focusOrder = [closeBtn, inquire, prevBtn, nextBtn];
+    var index = 0;
+    var opener = null;
+    var shown = 0; // bumps on every show(); lets a slow full-size load detect it is stale
 
-    // Touch handling
-    var touchStartX = 0;
-    var touchEndX = 0;
-    var touchStartY = 0;
-    var touchEndY = 0;
+    function full(item) {
+        var thumb = item.querySelector('img');
+        return (thumb && thumb.dataset.full) || item.href;
+    }
 
-    // Expose to global scope for inline onclick handlers
-    window.openLightbox = function (index, gallerySlug) {
-        // Gather all gallery items from the page
-        var items = document.querySelectorAll('.gallery-item');
-        currentImages = [];
+    function show() {
+        var item = items[index];
+        var thumb = item.querySelector('img');
+        var src = full(item);
 
-        items.forEach(function (item) {
-            var img = item.querySelector('img');
-            var caption = item.querySelector('.gallery-caption');
-            if (img) {
-                currentImages.push({
-                    src: img.dataset.full || img.src,
-                    alt: img.alt,
-                    caption: caption ? caption.textContent : ''
-                });
-            }
-        });
+        // Interim: the grid thumbnail (already loaded) when the viewer is empty; swap in the full
+        // file once it has loaded. The previous photo stays visible meanwhile, never a black stage.
+        var token = ++shown;
+        var interim = thumb && (thumb.currentSrc || thumb.src);
+        if (!img.getAttribute('src') && interim && interim !== src) img.src = interim;
+        var hi = new Image();
+        hi.onload = hi.onerror = function () { if (token === shown) img.src = src; };
+        hi.src = src;
+        img.alt = thumb ? thumb.alt : '';
+        caption.textContent = img.alt;
+        counter.textContent = (index + 1) + ' / ' + items.length;
+        // Subject is readable; the body carries the filename, which survives a Lightroom re-sort.
+        inquire.href = 'mailto:' + grid.dataset.email +
+            '?subject=' + encodeURIComponent('Print inquiry: ' + grid.dataset.gallery + ', photo ' + (index + 1)) +
+            '&body=' + encodeURIComponent('Photo reference: ' + src.split('/').pop());
 
-        if (currentImages.length === 0) return;
-
-        previousFocus = document.activeElement;
-        currentIndex = index;
         if (typeof gtag === 'function') {
-            gtag('event', 'lightbox_open', { image_index: index, gallery_slug: gallerySlug });
+            gtag('event', 'lightbox_image_view', { image_file: src });
         }
-        showImage();
-        lightbox.classList.add('active');
-        document.body.style.overflow = 'hidden';
+
+        // Preload neighbours
+        [1, items.length - 1].forEach(function (d) {
+            new Image().src = full(items[(index + d) % items.length]);
+        });
+    }
+
+    function open(i, from) {
+        opener = from;
+        index = i;
+        if (typeof gtag === 'function') {
+            gtag('event', 'lightbox_open', { image_index: i, gallery_slug: grid.dataset.slug });
+        }
+        behind.forEach(function (el) { el.inert = true; });
+        show();
+        lb.classList.add('is-open');
+        root.classList.add('is-locked');
         closeBtn.focus();
-    };
+    }
 
-    function showImage() {
-        if (!currentImages[currentIndex]) return;
-        var img = currentImages[currentIndex];
+    function close() {
+        shown++; // cancel any pending full-size swap
+        lb.classList.remove('is-open');
+        root.classList.remove('is-locked');
+        img.removeAttribute('src');
+        behind.forEach(function (el) { el.inert = false; });
+        if (opener) opener.focus();
+    }
 
-        lightboxImg.classList.add('is-loading');
-        lightboxImg.src = img.src;
-        lightboxImg.alt = img.alt;
-        lightboxCaption.textContent = img.caption || img.alt;
-        lightboxCounter.textContent = (currentIndex + 1) + ' / ' + currentImages.length;
+    function step(d) {
+        index = (index + d + items.length) % items.length;
+        show();
+    }
 
-        if (typeof gtag === 'function') {
-            gtag('event', 'lightbox_image_view', { image_file: img.src });
-        }
-
-        // Crossfade in once the new image has decoded (skipped entirely
-        // when reduced-motion zeroes the transition duration in CSS)
-        requestAnimationFrame(function () {
-            lightboxImg.classList.remove('is-loading');
+    items.forEach(function (a, i) {
+        a.addEventListener('click', function (e) {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; // let new-tab clicks through
+            e.preventDefault();
+            open(i, a);
         });
+    });
 
-        preloadAdjacent();
-    }
+    closeBtn.addEventListener('click', close);
+    prevBtn.addEventListener('click', function () { step(-1); });
+    nextBtn.addEventListener('click', function () { step(1); });
+    // Tap on the backdrop closes; tap on the image does nothing
+    lb.addEventListener('click', function (e) {
+        if (e.target === lb || e.target === stage) close();
+    });
 
-    function preloadAdjacent() {
-        var length = currentImages.length;
-        if (length < 2) return;
-
-        var nextIdx = (currentIndex + 1) % length;
-        var prevIdx = (currentIndex - 1 + length) % length;
-
-        [nextIdx, prevIdx].forEach(function (idx) {
-            var preload = new Image();
-            preload.src = currentImages[idx].src;
-        });
-    }
-
-    function closeLightbox() {
-        lightbox.classList.remove('active');
-        document.body.style.overflow = '';
-        lightboxImg.src = '';
-        if (previousFocus) {
-            previousFocus.focus();
-        }
-    }
-
-    function prevImage() {
-        currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;
-        showImage();
-    }
-
-    function nextImage() {
-        currentIndex = (currentIndex + 1) % currentImages.length;
-        showImage();
-    }
-
-    // Event Listeners
-    if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
-    if (prevBtn) prevBtn.addEventListener('click', prevImage);
-    if (nextBtn) nextBtn.addEventListener('click', nextImage);
-
-    // Click outside image to close
-    if (lightbox) {
-        lightbox.addEventListener('click', function (e) {
-            if (e.target === lightbox || e.target.classList.contains('lightbox-content')) {
-                closeLightbox();
-            }
-        });
-    }
-
-    // Keyboard navigation
     document.addEventListener('keydown', function (e) {
-        if (!lightbox || !lightbox.classList.contains('active')) return;
-
-        switch (e.key) {
-            case 'Escape':
-                closeLightbox();
-                break;
-            case 'ArrowLeft':
-                e.preventDefault();
-                prevImage();
-                break;
-            case 'ArrowRight':
-                e.preventDefault();
-                nextImage();
-                break;
-            case 'Tab':
-                // Focus trap: cycle close -> prev -> next -> close (and reverse)
-                e.preventDefault();
-                var currentPos = focusOrder.indexOf(document.activeElement);
-                var delta = e.shiftKey ? -1 : 1;
-                var nextPos = (currentPos + delta + focusOrder.length) % focusOrder.length;
-                focusOrder[nextPos].focus();
-                break;
+        if (!lb.classList.contains('is-open')) return;
+        if (e.key === 'Escape') {
+            close();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            step(-1);
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            step(1);
+        } else if (e.key === 'Tab') {
+            // Focus trap: close -> inquire -> prev -> next -> close (and reverse)
+            var pos = focusOrder.indexOf(document.activeElement);
+            e.preventDefault();
+            focusOrder[(pos + (e.shiftKey ? -1 : 1) + focusOrder.length) % focusOrder.length].focus();
         }
     });
 
-    // Touch/swipe support
-    if (lightbox) {
-        lightbox.addEventListener('touchstart', function (e) {
-            touchStartX = e.changedTouches[0].screenX;
-            touchStartY = e.changedTouches[0].screenY;
-        }, { passive: true });
-
-        lightbox.addEventListener('touchend', function (e) {
-            touchEndX = e.changedTouches[0].screenX;
-            touchEndY = e.changedTouches[0].screenY;
-            handleSwipe();
-        }, { passive: true });
-    }
-
-    function handleSwipe() {
-        var diffX = touchStartX - touchEndX;
-        var diffY = touchStartY - touchEndY;
-        var minSwipe = 50;
-
-        // Only handle horizontal swipes (ignore vertical scrolling)
-        if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > minSwipe) {
-            if (diffX > 0) {
-                nextImage(); // Swipe left = next
-            } else {
-                prevImage(); // Swipe right = prev
-            }
-        }
-    }
+    // Touch: swipe left/right to navigate, swipe down to close.
+    // Multi-touch (pinch) and zoomed pages are ignored so pinch zoom keeps working.
+    var sx = 0;
+    var sy = 0;
+    var multi = false;
+    lb.addEventListener('touchstart', function (e) {
+        multi = e.touches.length > 1;
+        if (!multi) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+    }, { passive: true });
+    lb.addEventListener('touchend', function (e) {
+        if (multi) { multi = e.touches.length > 0; return; }
+        if (window.visualViewport && window.visualViewport.scale > 1.01) return;
+        var t = e.changedTouches[0];
+        var dx = t.clientX - sx;
+        var dy = t.clientY - sy;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+        else if (dy > 80 && dy > Math.abs(dx)) close();
+    }, { passive: true });
 })();

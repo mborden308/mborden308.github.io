@@ -1,11 +1,16 @@
-<!-- Lightbox Overlay -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
-    <button class="lightbox-close" id="lightboxClose" aria-label="Close image viewer">&times;</button>
-    <button class="lightbox-prev" id="lightboxPrev" aria-label="Previous image">&#10094;</button>
-    <div class="lightbox-content">
-        <img id="lightboxImg" src="" alt="" draggable="false">
+<!-- Lightbox (gallery pages only) -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photograph viewer">
+    <button type="button" class="lightbox__close" id="lbClose" aria-label="Close viewer"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="lightbox__stage" id="lbStage"><img class="lightbox__img" id="lbImg" alt=""></div>
+    <div class="lightbox__panel">
+        <div class="lightbox__meta">
+            <p class="lightbox__caption" id="lbCaption"></p>
+            <a class="lightbox__inquire" id="lbInquire" href="mailto:{{ site.social.email }}">Inquire about this print</a>
+        </div>
+        <div class="lightbox__controls">
+            <button type="button" class="lightbox__btn" id="lbPrev" aria-label="Previous photograph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <p class="lightbox__counter" id="lbCounter" aria-live="polite" aria-atomic="true"></p>
+            <button type="button" class="lightbox__btn" id="lbNext" aria-label="Next photograph"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
     </div>
-    <button class="lightbox-next" id="lightboxNext" aria-label="Next image">&#10095;</button>
-    <div class="lightbox-caption" id="lightboxCaption"></div>
-    <div class="lightbox-counter" id="lightboxCounter"></div>
 </div>

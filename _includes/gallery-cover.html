@@ -1,0 +1,19 @@
+{%- comment -%}
+  Resolves a gallery's cover. Params: gallery (object) or slug. Sets:
+    cv_g (gallery), cv_photo (photo, may be nil), cv_src / cv_srcset (thumb when the photo has one).
+  Cover = the gallery_meta `cover` if that photo exists in the gallery, else the synced cover.
+{%- endcomment -%}
+{%- assign cv_g = include.gallery -%}
+{%- if include.slug -%}{%- assign cv_g = site.data.galleries | where: "slug", include.slug | first -%}{%- endif -%}
+{%- assign cv_meta = site.data.gallery_meta | where: "slug", cv_g.slug | first -%}
+{%- assign cv_photo = cv_g.photos | where: "filename", cv_meta.cover | first -%}
+{%- unless cv_photo -%}{%- assign cv_photo = cv_g.photos | where: "filename", cv_g.cover | first -%}{%- endunless -%}
+{%- assign cv_file = cv_photo.filename | default: cv_g.cover -%}
+{%- assign cv_dir = '/assets/images/gallery/' | append: cv_g.slug | append: '/' -%}
+{%- assign cv_full = cv_dir | append: cv_file | relative_url -%}
+{%- assign cv_src = cv_full -%}
+{%- assign cv_srcset = '' -%}
+{%- if cv_photo.thumb and cv_photo.thumb != '' -%}
+  {%- assign cv_src = cv_dir | append: cv_photo.thumb | relative_url -%}
+  {%- assign cv_srcset = cv_src | append: ' 640w, ' | append: cv_full | append: ' 2048w' -%}
+{%- endif -%}

@@ -5,51 +5,42 @@ description: "Landscape and urban photography portfolio by Michael Borden. Explo
 and the energy of city life."
 ---
 
-<!-- Hero Section -->
-<section class="hero">
-    <div class="hero-image">
-        <img src="{{ '/assets/images/hero/header1.jpg' | relative_url }}" alt="Dramatic landscape photograph"
-            fetchpriority="high">
+<section class="hero" aria-labelledby="heroTitle">
+    <img class="hero__img" src="{{ '/assets/images/hero/hero-boundary-waters.jpg' | relative_url }}"
+        alt="Silhouetted trees and shoreline at dusk in the Boundary Waters" width="2048" height="1280"
+        fetchpriority="high">
+    <div class="wrap hero__content">
+        <h1 class="hero__title" id="heroTitle">Michael Borden Photography</h1>
+        <p class="hero__tagline">Made in the Midwest</p>
+        <a class="btn btn--primary" href="{{ '/portfolio/' | relative_url }}">View portfolio</a>
     </div>
-    <div class="hero-content">
-        <h1>Michael Borden</h1>
-        <p>Made in the Midwest</p>
-    </div>
-    <div class="scroll-indicator" aria-hidden="true">Explore</div>
 </section>
 
-<!-- Gallery Previews -->
 <section class="section">
-    <p class="section-title">Featured Galleries</p>
-    <div class="gallery-previews">
-        {% for gallery in site.data.galleries %}
-        {% if gallery.photos.size > 0 %}
-        {% assign cover_photo = null %}
-        {% for p in gallery.photos %}{% if p.filename == gallery.cover %}{% assign cover_photo = p %}{% break %}{% endif %}{% endfor %}
-        {% assign cover_src = '/assets/images/gallery/' | append: gallery.slug | append: '/' | append: gallery.cover | relative_url %}
-        {% if gallery.cover_thumb and gallery.cover_thumb != '' %}
-        {% assign cover_src = '/assets/images/gallery/' | append: gallery.slug | append: '/' | append: gallery.cover_thumb | relative_url %}
-        {% endif %}
-        <a href="{{ '/' | append: gallery.slug | append: '/' | relative_url }}" class="preview-card"
-            style="--reveal-i: {{ forloop.index0 }};">
-            <img src="{{ cover_src }}" alt="{{ gallery.name }}" loading="lazy"
-                width="{{ cover_photo.width | default: 800 }}" height="{{ cover_photo.height | default: 600 }}">
-            <div class="preview-overlay">
-                <span class="preview-title">{{ gallery.name }}</span>
-                <span class="preview-count">{{ gallery.photos | size }} photographs</span>
-            </div>
-        </a>
-        {% else %}
-        <div class="preview-card preview-card--empty" style="--reveal-i: {{ forloop.index0 }};">
-            <div class="preview-card__placeholder">
-                <span>Coming Soon</span>
-            </div>
-            <div class="preview-overlay">
-                <span class="preview-title">{{ gallery.name }}</span>
-                <span class="preview-count">Coming Soon</span>
-            </div>
+    <div class="wrap">
+        <p class="intro">Landscape and urban photography by Michael Borden, from the still waters of the Boundary Waters to the skyline of downtown Minneapolis.</p>
+    </div>
+</section>
+
+{% include gallery-sections.html %}
+
+<section class="band">
+    <div class="wrap band__inner">
+        <h2>Prints &amp; Licensing</h2>
+        <div>
+            <p>Fine art prints and licensing are arranged by email, one photograph at a time. Tell me which photograph you have in mind and where it will hang, and I'll reply with options and a quote.</p>
+            <a class="btn btn--secondary" href="{{ '/prints/' | relative_url }}">Inquire about prints</a>
         </div>
-        {% endif %}
-        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="wrap services-line">
+        <h2 class="eyebrow">Services</h2>
+        <ul>
+            <li><a href="{{ '/services/' | relative_url }}">Headshots</a></li>
+            <li><a href="{{ '/services/' | relative_url }}">Senior Portraits</a></li>
+            <li><a href="{{ '/services/' | relative_url }}">Athletic Cards</a></li>
+        </ul>
     </div>
 </section>

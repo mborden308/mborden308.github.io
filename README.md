@@ -26,3 +26,15 @@ The site is organized as data-driven static pages. Gallery content lives in `_da
 
 - The site is designed to stay lightweight and dependency-free on the front end.
 - Photos remain the primary focus, so the stack supports minimal UI and simple maintenance.
+## Run Locally
+
+```
+bundle install
+bundle exec jekyll serve   # http://localhost:4000
+```
+
+## Adding A Gallery
+
+1. Create the Lightroom album and add it to `scripts/lightroom-config.json`.
+2. Add a stub page `pages/galleries/{slug}.html` (copy `minneapolis.html`; keep its `permalink`).
+3. Run the sync workflow — it regenerates `_data/galleries.yml`; the nav and homepage update automatically.

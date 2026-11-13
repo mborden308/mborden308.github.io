@@ -11,7 +11,7 @@
 
     document.body.classList.add('reveal-ready');
 
-    var targets = document.querySelectorAll('.preview-card, .gallery-item, .section-title');
+    var targets = document.querySelectorAll('.card, .gallery-item');
 
     var observer = new IntersectionObserver(function (entries, obs) {
         entries.forEach(function (entry) {

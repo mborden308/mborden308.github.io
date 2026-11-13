@@ -1,0 +1,30 @@
+{%- comment -%}
+  Builds the ordered, non-empty gallery lists used by the nav, Home, Portfolio and "Next gallery":
+    gm_all       every shown gallery, in _data/gallery_meta.yml order, unlisted ones appended
+    gm_landscape landscape ones (unlisted galleries count as landscape)
+    gm_study     study ones
+  Galleries with no photos are skipped. This is the only place that logic lives.
+{%- endcomment -%}
+{%- assign gm_all = "" | split: "," -%}
+{%- assign gm_landscape = gm_all -%}
+{%- assign gm_study = gm_all -%}
+{%- assign gm_listed = site.data.gallery_meta | map: "slug" -%}
+{%- for m in site.data.gallery_meta -%}
+  {%- assign gm_g = site.data.galleries | where: "slug", m.slug | first -%}
+  {%- if gm_g.photos.size > 0 -%}
+    {%- assign gm_all = gm_all | push: gm_g -%}
+    {%- if m.category == "study" -%}
+      {%- assign gm_study = gm_study | push: gm_g -%}
+    {%- elsif m.category != "portrait" -%}
+      {%- assign gm_landscape = gm_landscape | push: gm_g -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for g in site.data.galleries -%}
+  {%- unless gm_listed contains g.slug -%}
+    {%- if g.photos.size > 0 -%}
+      {%- assign gm_all = gm_all | push: g -%}
+      {%- assign gm_landscape = gm_landscape | push: g -%}
+    {%- endif -%}
+  {%- endunless -%}
+{%- endfor -%}

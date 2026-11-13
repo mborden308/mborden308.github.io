@@ -5,15 +5,14 @@ permalink: /404.html
 sitemap: false
 ---
 
-<section class="not-found">
+<div class="wrap not-found">
     <h1>Lost in the Dark</h1>
     <p>The page you're looking for doesn't exist.</p>
-    <a href="{{ '/' | relative_url }}" class="not-found-link">Return Home</a>
-    <div class="not-found-galleries">
-        {% for gallery in site.data.galleries %}
-        {% if gallery.photos.size > 0 %}
-        <a href="{{ '/' | append: gallery.slug | append: '/' | relative_url }}">{{ gallery.name }}</a>
-        {% endif %}
+    <a class="btn btn--primary" href="{{ '/' | relative_url }}">Return home</a>
+    {% include gallery-order.html %}
+    <ul class="not-found__galleries">
+        {% for gallery in gm_all %}
+        <li><a href="{{ '/' | append: gallery.slug | append: '/' | relative_url }}">{{ gallery.name | escape }}</a></li>
         {% endfor %}
-    </div>
-</section>
+    </ul>
+</div>

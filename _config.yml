@@ -22,14 +22,13 @@ collections_dir: .
 
 # Exclude from build
 exclude:
+  - CLAUDE.md
   - Gemfile
   - Gemfile.lock
   - node_modules
   - scripts
   - README.md
-  - agent-instructions.md
   - Photos
-  - plan.md
   - docs
   - "*.ps1"
 
@@ -39,7 +38,7 @@ defaults:
       path: ""
     values:
       layout: default
-      image: /assets/images/hero/header1.jpg
+      image: /assets/images/hero/hero-boundary-waters.jpg
 
 # Analytics (GA4). Snippet only ships in production builds — see _includes/analytics.html.
 google_analytics: "G-26GRRHM4MY"

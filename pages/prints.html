@@ -1,0 +1,29 @@
+---
+layout: default
+title: Prints & Licensing
+description: "Fine art prints and licensing from Michael Borden Photography, arranged by email one photograph at a time."
+permalink: /prints/
+---
+
+<div class="wrap">
+    <h1>Prints &amp; Licensing</h1>
+    <p class="lead">Fine art prints and licensing are arranged by email, one photograph at a time. There is no price list: tell me what you have in mind and I'll reply with options and a quote.</p>
+    <div class="split">
+        <section class="split__col" aria-labelledby="printsHead">
+            {% include gallery-figure.html slug="colorado" %}
+            <h2 id="printsHead">Fine art prints</h2>
+            <ol class="steps">
+                <li>Choose a photograph from the portfolio.</li>
+                <li>Email me with the size and the space it will hang in, if you know them.</li>
+                <li>I'll send you a quote and a proof.</li>
+            </ol>
+            <a class="btn btn--primary btn--block" href="mailto:{{ site.social.email }}?subject=Print%20inquiry">Inquire about a print</a>
+        </section>
+        <section class="split__col" aria-labelledby="licHead">
+            {% include gallery-figure.html slug="minneapolis" %}
+            <h2 id="licHead">Licensing</h2>
+            <p>Photographs can be licensed for editorial and commercial use. Email with the photograph you are interested in and where and how it will be used, and I'll reply with the next steps.</p>
+            <a class="btn btn--secondary btn--block" href="mailto:{{ site.social.email }}?subject=Licensing%20inquiry">Inquire about licensing</a>
+        </section>
+    </div>
+</div>

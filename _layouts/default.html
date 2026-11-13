@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>document.documentElement.classList.add('js');</script>
     {% seo %}
 
     <!-- Favicon -->
@@ -19,10 +20,6 @@
         href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
         rel="stylesheet">
 
-    {% if page.url == "/" %}
-    <link rel="preload" as="image" href="{{ '/assets/images/hero/header1.jpg' | relative_url }}" fetchpriority="high">
-    {% endif %}
-
     <!-- Styles -->
     <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
 
@@ -34,15 +31,15 @@
 
     {% include header.html %}
 
-    <main id="main-content">
+    <main id="main-content"{% unless page.url == '/' %} class="page"{% endunless %}>
         {{ content }}
     </main>
 
     {% include footer.html %}
-    {% include lightbox.html %}
+    {% if page.layout == 'gallery' %}{% include lightbox.html %}{% endif %}
 
     <script src="{{ '/assets/js/nav.js' | relative_url }}" defer></script>
-    <script src="{{ '/assets/js/lightbox.js' | relative_url }}" defer></script>
+    {% if page.layout == 'gallery' %}<script src="{{ '/assets/js/lightbox.js' | relative_url }}" defer></script>{% endif %}
     <script src="{{ '/assets/js/reveal.js' | relative_url }}" defer></script>
 </body>
 

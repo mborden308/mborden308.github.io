@@ -1,0 +1,7 @@
+{%- comment -%}A gallery's cover as a figure (Prints page). Param: slug.{%- endcomment -%}
+{%- include gallery-cover.html slug=include.slug -%}
+{%- if cv_photo %}
+<figure class="figure"><img src="{{ cv_src }}"
+    {%- if cv_srcset != '' %} srcset="{{ cv_srcset }}" sizes="(min-width: 1400px) 620px, (min-width: 1024px) 50vw, 100vw"{% endif %}
+    alt="{{ cv_g.name | escape }}" width="{{ cv_photo.width | default: 800 }}" height="{{ cv_photo.height | default: 600 }}" loading="lazy"></figure>
+{%- endif %}

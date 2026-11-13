@@ -90,8 +90,8 @@ To change album names or add new ones, edit `scripts/lightroom-config.json`:
 Format: `"Lightroom Album Name": "gallery-slug"`
 
 If you add a new gallery, you also need to:
-1. Create a new page file (e.g., `new-gallery.html`) with `layout: gallery` and the matching `gallery_slug`
-2. Add a nav link in `_includes/header.html`
+1. Create a stub page `pages/galleries/new-gallery.html` with `layout: gallery`, `gallery_title`, the matching `gallery_slug` and a `permalink` (copy an existing stub)
+2. Optionally add a line to `_data/gallery_meta.yml` (category, position, cover). The nav and homepage are generated, so `_includes/header.html` needs no edit
 
 ---
 
@@ -118,24 +118,28 @@ Add a new entry mapping the album name to a URL slug:
 
 ### 3. Create a gallery page
 
-Create a file in the project root (e.g., `mountain-views.html`):
+Create `pages/galleries/mountain-views.html`:
 
 ```html
 ---
 layout: gallery
 title: Mountain Views
+gallery_title: Mountain Views
 gallery_slug: mountain-views
 permalink: /mountain-views/
 ---
 ```
 
-### 4. Add a nav link in `_includes/header.html`
+### 4. Optional: set its category and position
 
-Find the gallery dropdown section and add a new link:
+The nav and homepage are generated from the synced data, so there is no nav link to add. To choose where it appears (or make it a "study"), add a line to `_data/gallery_meta.yml`:
 
-```html
-<a href="/mountain-views/" class="dropdown-item">Mountain Views</a>
+```yaml
+- slug: mountain-views
+  category: landscape
 ```
+
+Without a line it still shows, as landscape, after the listed galleries. Galleries with no photos are hidden until the sync adds some.
 
 ### 5. Run the sync
 
@@ -180,33 +184,30 @@ Remove the old entry and add the new one. You can keep the same slug or change i
 
 ### 3. Rename or create the gallery page
 
-If changing the slug, rename the page file and update frontmatter:
+If changing the slug, rename the page file in `pages/galleries/` and update frontmatter:
 
 ```powershell
 # Delete old page
-Remove-Item office-space.html
+Remove-Item pages/galleries/office-space.html
 
-# Create new page (city-life.html):
+# Create new page (pages/galleries/city-life.html):
 ```
 
 ```html
 ---
 layout: gallery
 title: City Life
+gallery_title: City Life
 gallery_slug: city-life
 permalink: /city-life/
 ---
 ```
 
-If keeping the same slug, just update the `title` in the existing file.
+If keeping the same slug, just update `title` and `gallery_title` in the existing file.
 
-### 4. Update nav link in `_includes/header.html`
+### 4. Update `_data/gallery_meta.yml` (only if you changed the slug)
 
-Change the link text and href:
-
-```html
-<a href="/city-life/" class="dropdown-item">City Life</a>
-```
+Change the `slug` on that gallery's line, if it has one. The nav and homepage pick up the new name automatically after the sync.
 
 ### 5. Clean up old images (optional)
 
@@ -244,10 +245,12 @@ git push
 ### 3. Delete the gallery page file
 
 ```powershell
-Remove-Item office-space.html
+Remove-Item pages/galleries/office-space.html
 ```
 
-### 4. Remove the nav link from `_includes/header.html`
+### 4. Remove its line from `_data/gallery_meta.yml` (if it has one)
+
+The nav and homepage are generated, so there is nothing to remove in `_includes/header.html`.
 
 ### 5. Delete the image folder
 

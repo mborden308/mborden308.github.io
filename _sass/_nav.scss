@@ -3,232 +3,116 @@
 // ======================
 .site-header {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    inset: 0 0 auto 0;
+    height: var(--header-h);
     z-index: 100;
-    background: rgba($color-bg, 0.95);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: $color-bg;
     border-bottom: 1px solid $color-border;
-    height: $nav-height;
-    display: flex;
-    align-items: center;
+    transition: background-color $transition, border-color $transition;
+
+    // Top scrim so the menu icon holds contrast over the Home hero
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 -40px;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0;
+        background: $color-scrim-top;
+        transition: opacity $transition;
+    }
 }
 
-.nav-container {
-    width: 100%;
-    max-width: $max-width;
-    margin: 0 auto;
-    padding: 0 $space-md;
+.header-inner {
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    @media (min-width: $bp-md) {
-        padding: 0 $space-lg;
-    }
+    gap: 12px;
 }
 
 // ======================
-// Logo / Site Title
+// Wordmark: stacked lockup on mobile, one line from 768px
 // ======================
 .site-title {
-    font-family: $font-heading;
-    font-size: 1rem;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    color: $color-text;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-
-    @media (min-width: $bp-md) {
-        font-size: 1.25rem;
-    }
-
-    &:hover {
-        color: $color-accent;
-    }
-}
-
-// ======================
-// Desktop Navigation
-// ======================
-.nav-links {
-    display: none;
-    list-style: none;
-    gap: $space-lg;
-    align-items: center;
-
-    @media (min-width: $bp-md) {
-        display: flex;
-    }
-}
-
-.nav-link {
-    font-size: 0.85rem;
-    font-weight: 400;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: $color-text-muted;
-    transition: color $transition;
-    position: relative;
-
-    &:hover,
-    &.active {
-        color: $color-text;
-    }
-
-    &::after {
-        content: '';
-        position: absolute;
-        bottom: -4px;
-        left: 0;
-        width: 0;
-        height: 1px;
-        background: $color-accent;
-        transition: width $transition;
-    }
-
-    &:hover::after,
-    &.active::after {
-        width: 100%;
-    }
-}
-
-// ======================
-// Galleries Dropdown
-// ======================
-.nav-dropdown {
-    position: relative;
-
-    .dropdown-toggle {
-        cursor: pointer;
-        background: none;
-        border: none;
-        font: inherit;
-        color: inherit;
-        letter-spacing: inherit;
-        text-transform: inherit;
-        font-size: inherit;
-        display: flex;
-        align-items: center;
-        gap: $space-xs;
-        padding: 0;
-
-        &::after {
-            content: '';
-            display: inline-block;
-            width: 6px;
-            height: 6px;
-            border-right: 1px solid currentColor;
-            border-bottom: 1px solid currentColor;
-            transform: rotate(45deg);
-            transition: transform $transition;
-            margin-top: -2px;
-        }
-    }
-
-    &.open .dropdown-toggle::after {
-        transform: rotate(-135deg);
-        margin-top: 2px;
-    }
-
-    .dropdown-menu {
-        position: absolute;
-        top: calc(100% + 12px);
-        left: 50%;
-        transform: translateX(-50%);
-        background: $color-surface;
-        border: 1px solid $color-border;
-        border-radius: $border-radius;
-        padding: $space-sm 0;
-        min-width: 220px;
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity $transition, visibility $transition;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-
-        &::before {
-            content: '';
-            position: absolute;
-            top: -6px;
-            left: 50%;
-            transform: translateX(-50%) rotate(45deg);
-            width: 10px;
-            height: 10px;
-            background: $color-surface;
-            border-top: 1px solid $color-border;
-            border-left: 1px solid $color-border;
-        }
-    }
-
-    &.open .dropdown-menu {
-        opacity: 1;
-        visibility: visible;
-    }
-
-    .dropdown-item {
-        display: block;
-        padding: $space-sm $space-lg;
-        font-size: 0.85rem;
-        color: $color-text-muted;
-        transition: all $transition;
-        white-space: nowrap;
-
-        &:hover {
-            color: $color-text;
-            background: $color-surface-alt;
-        }
-
-        &[aria-current="page"] {
-            color: $color-accent;
-        }
-    }
-}
-
-.nav-badge {
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: $color-text-muted;
-    margin-left: $space-xs;
-    opacity: 0.7;
-}
-
-// ======================
-// Mobile Hamburger
-// ======================
-.nav-toggle {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    flex-shrink: 0;
-    gap: 5px;
-    width: 28px;
-    height: 28px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
+    min-height: 44px;
+    line-height: 1.1;
+    transition: opacity $transition, visibility 0s;
+
+    &__name {
+        font-family: $font-heading;
+        font-size: 1.125rem;
+        line-height: 1.1;
+    }
+
+    &__sub {
+        font-size: 0.75rem;
+        line-height: 1.3;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: $color-text-muted;
+    }
 
     @media (min-width: $bp-md) {
-        display: none;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.3em;
+
+        &__name,
+        &__sub {
+            font-family: $font-heading;
+            font-size: 1.25rem;
+            line-height: 1.2;
+            letter-spacing: 0;
+            text-transform: none;
+            color: $color-text;
+        }
     }
+}
+
+// Home, at top (JS only): transparent over the hero, wordmark hidden until the hero
+// wordmark scrolls out of view. Without JS the bar is solid from the start.
+.js:not(.menu-open) .site-header--home:not(.is-solid) {
+    background: transparent;
+    border-color: transparent;
+
+    &::before {
+        opacity: 1;
+    }
+
+    .site-title {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity $transition, visibility 0s 0.3s;
+    }
+}
+
+// ======================
+// Mobile menu button
+// ======================
+.nav-toggle {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
 
     span {
         display: block;
-        width: 100%;
+        width: 22px;
         height: 2px;
         background: $color-text;
-        transition: all $transition;
-        transform-origin: center;
+        transition: transform $transition, opacity $transition;
     }
 
-    &.active {
+    &[aria-expanded='true'] {
         span:nth-child(1) {
-            transform: rotate(45deg) translate(5px, 5px);
+            transform: translateY(7px) rotate(45deg);
         }
 
         span:nth-child(2) {
@@ -236,69 +120,178 @@
         }
 
         span:nth-child(3) {
-            transform: rotate(-45deg) translate(5px, -5px);
+            transform: translateY(-7px) rotate(-45deg);
         }
     }
 }
 
+.nav-desktop {
+    display: none;
+}
+
 // ======================
-// Mobile Menu
+// Full-screen mobile menu (< 1024px)
 // ======================
 .mobile-menu {
-    display: none;
     position: fixed;
-    top: $nav-height;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba($color-bg, 0.98);
-    z-index: 99;
-    padding: $space-xl $space-lg;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    overflow-y: auto;
+    padding: var(--header-h) var(--gutter) 24px;
+    background: $color-surface;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s ease, visibility 0s 0.25s;
 
-    &.open {
+    &.is-open {
+        visibility: visible;
+        opacity: 1;
+        transition: opacity 0.25s ease;
+    }
+
+    &__inner {
+        margin: auto;
+        width: 100%;
+        max-width: 420px;
         display: flex;
         flex-direction: column;
+    }
+}
+
+.mobile-link {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-family: $font-heading;
+    font-size: 1.25rem;
+    line-height: 1.2;
+}
+
+.mobile-sub {
+    list-style: none;
+    padding-left: 1rem;
+
+    a {
+        display: flex;
         align-items: center;
-        gap: $space-xl;
+        min-height: 44px;
+    }
+}
+
+.mobile-link[aria-current='page'],
+.mobile-sub a[aria-current='page'] {
+    color: $color-accent;
+}
+
+.mobile-link:hover,
+.mobile-sub a:hover,
+.mobile-email:hover {
+    color: $color-accent;
+}
+
+.mobile-email {
+    display: flex;
+    text-decoration: underline;
+    align-items: center;
+    min-height: 48px;
+    margin-top: 0.5rem;
+    color: $color-text-muted;
+    overflow-wrap: anywhere;
+}
+
+// ======================
+// Desktop (>= 1024px): inline links + Portfolio disclosure
+// ======================
+@media (min-width: $bp-lg) {
+
+    .nav-toggle,
+    .mobile-menu {
+        display: none;
     }
 
-    @media (min-width: $bp-md) {
-        display: none !important;
+    .nav-desktop {
+        display: block;
     }
 
-    .mobile-link {
-        font-family: $font-heading;
-        font-size: 1.8rem;
-        color: $color-text-muted;
-        transition: color $transition;
-        text-align: center;
+    .nav-links {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: $space-xs;
+    }
+
+    .nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 12px;
+        color: $color-text;
+        font-size: 0.9375rem;
+        line-height: 1;
+        letter-spacing: 0.04em;
 
         &:hover {
-            color: $color-text;
+            color: $color-accent;
+        }
+
+        &.active {
+            box-shadow: inset 0 -2px 0 $color-text;
+
+            &:focus-visible {
+                box-shadow: 0 0 0 4px $color-bg;
+            }
         }
     }
 
-    .mobile-divider {
-        width: 40px;
-        height: 1px;
-        background: $color-border;
+    .dropdown-toggle {
+        &[aria-expanded='true'] {
+            color: $color-accent;
+        }
+
+        &::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-right: 1.5px solid currentColor;
+            border-bottom: 1.5px solid currentColor;
+            transform: translateY(-2px) rotate(45deg);
+        }
     }
 
-    .mobile-sub-links {
+    .nav-dropdown {
+        position: relative;
+
+        &.is-open .dropdown-menu {
+            display: block;
+        }
+    }
+
+    .dropdown-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        min-width: 220px;
+        padding: $space-sm 0;
+        background: $color-surface;
+        border: 1px solid $color-border;
+    }
+
+    .dropdown-item {
         display: flex;
-        flex-direction: column;
         align-items: center;
-        gap: $space-lg;
+        min-height: 44px;
+        padding: 0 $space-md;
 
-        .mobile-sub-link {
-            font-size: 1.15rem;
-            color: $color-text-muted;
-            font-family: $font-body;
-            letter-spacing: 0.05em;
+        &:hover {
+            background: $color-surface-alt;
+            color: $color-accent;
+        }
 
-            &:hover {
-                color: $color-accent;
-            }
+        &[aria-current='page'] {
+            box-shadow: inset 2px 0 0 $color-text;
         }
     }
 }

@@ -9,24 +9,26 @@ Landscape photography portfolio for Michael Borden Photography (michaelbordenpho
 
 ## Model roles & delegation
 
-Use the most specific agent for the task: delegate implementation down, escalate judgment up.
+This is a solo static-site repo — no custom `backend-engineer`/`database-engineer`-style
+agents exist here. Delegation means picking the right built-in agent/skill and, where it
+supports a `model` override, pinning it to the tier below. Don't deviate from this table.
 
 | Tier | Role | Where |
 |---|---|---|
-| Fable | Judgment, taste, architecture calls | main session, or the `oracle` agent |
-| Opus | Multi-step reasoning — planning, review, debugging | `code-reviewer`; spawn `Plan` with `model: opus` |
-| Sonnet | All implementation/coding | `backend-engineer`, `frontend-engineer`, `database-engineer` |
-| Haiku | Mechanical chores | `quick-task` — it self-verifies; the parent still spot-checks its output |
+| Fable | Advisor only — judgment, taste, architecture calls | One self-contained question via `Agent` (`model: fable`) from the main session. Never for implementation, review, or routine work — ask once, get the answer, hand execution back to Sonnet. |
+| Opus | Multi-step reasoning — planning, review | Spawn `Plan` with `model: opus` for implementation plans; run the `code-review` skill (defaults to Opus-grade effort at `high`/`max`/`ultra`) before calling nontrivial changes done. |
+| Sonnet | All implementation/coding | The default model for this main session, and for `Explore`/`general-purpose` agent spawns doing search, multi-step execution, or coding. |
+| Haiku | Mechanical, bulk chores | No dedicated agent exists here — spawn `general-purpose` with an explicit `model: haiku` override (e.g. renames, repetitive formatting sweeps), and spot-check its output before trusting it. |
 
-- Route coding work to the matching Sonnet agent rather than implementing inline in an expensive main session — but don't spawn an agent for something the current model can do in 1–2 tool calls.
-- Escalation: the parent needn't be the top model. Any session (e.g. an Opus main) sends `oracle` (Fable) one self-contained hard question; the answer returns and work continues at the cheaper tier. One call per hard decision, never routine work.
-- Run `code-reviewer` (Opus) on nontrivial changes before considering them done.
+- Fable is advisor-only: never spawn it to write code, run the dev server, or do
+  anything reversible — it answers one hard question and steps back.
+- Don't spawn an agent (at any tier) for something the current model can do in 1–2 tool
+  calls — that's overhead, not delegation.
+- Run the `code-review` skill on nontrivial changes before considering them done.
 
 ## MCP usage
 
-- **Supabase** — inspection/debugging only (`list_tables`, `get_logs`, `get_advisors`, read-only `execute_sql`). Schema changes always go through Alembic in `backend/` — never `apply_migration`, which bypasses Alembic version history.
-- **Playwright** — browser/UI verification; prefer the `visual-qa` skill for screenshot QA.
-- **Vercel** — status/deploy via the `vercel:*` skills; never deploy unless explicitly asked.
+- **Playwright** — browser/UI verification against the local Jekyll dev server; prefer the `verify` skill for mobile/desktop screenshot QA over calling Playwright tools ad hoc.
 
 ## Commands
 
@@ -47,13 +49,19 @@ node scripts/auth-helper.js     # One-time OAuth flow to obtain the refresh toke
 
 **Data-driven galleries.** `_data/galleries.yml` is the single source of gallery content, and it is *generated* — `scripts/sync-lightroom.js` is the sole source of truth. **Never hand-edit `galleries.yml`** or populate it from local files. (`scripts/generate-gallery-data.js` is a schema-parity fallback for recovering a corrupted data file from images already on disk — not part of the normal workflow.)
 
-**Content flow:** Lightroom albums → sync script (using the album→slug mapping and rendition sizes in `scripts/lightroom-config.json`) → photos in `assets/images/gallery/{slug}/` + thumbnails in `assets/images/gallery/{slug}/thumbs/` → `_data/galleries.yml` → templates loop over `site.data.galleries`.
+**Content flow:** Lightroom albums → sync script (using the album→slug mapping and rendition sizes in `scripts/lightroom-config.json`) → photos in `assets/images/gallery/{slug}/` + thumbnails in `assets/images/gallery/{slug}/thumbs/` → `_data/galleries.yml` → templates loop over `site.data.galleries` (ordered/grouped via `_data/gallery_meta.yml`).
 
-**Nav and homepage are generated** from `site.data.galleries` (`_includes/header.html`, `index.html`). Adding a gallery does NOT require editing the nav; it requires: (1) a Lightroom album + entry in `scripts/lightroom-config.json`, and (2) a root stub page `{slug}.html` with `layout: gallery` front matter (GitHub Pages can't run custom generators to create these automatically — see `minneapolis.html` for the pattern).
+**Presentation metadata.** `_data/gallery_meta.yml` is a small *hand-maintained* ordered list (`slug`, `category` = `landscape`/`study`/`portrait`, optional `cover` filename). It sets display order, grouping (landscape = large cards first, studies = small cards second) and cover overrides for Home, Portfolio, the nav and "Next gallery". Photos, names and alt text still come only from the sync. A gallery missing from the file is still shown, after the listed ones, as landscape. **Galleries with no photos are hidden everywhere** (no "Coming Soon" cards, no nav badges). The ordering/grouping logic lives once in `_includes/gallery-order.html`; cover cards are `gallery-card.html` (cover resolution in `gallery-cover.html`).
+
+**Nav, Home and Portfolio are generated** from `site.data.galleries` + `gallery_meta.yml` (`_includes/header.html`, `index.html`, `pages/portfolio.html`). Adding a gallery does NOT require editing the nav; it requires: (1) a Lightroom album + entry in `scripts/lightroom-config.json`, (2) a stub page `pages/galleries/{slug}.html` with `layout: gallery` front matter (GitHub Pages can't run custom generators to create these automatically — see `minneapolis.html` for the pattern), and (3) optionally a line in `_data/gallery_meta.yml` for its category/position/cover (unlisted galleries default to landscape, after the listed ones).
+
+**Static pages** in `pages/`: `portfolio`, `prints` (Prints & Licensing), `services`, `about`, `contact`, `privacy`. Prints/Services/Contact are email-only (`mailto:` from `site.social.email`; the Formspree block in `contact.html` stays dormant behind `site.formspree_id`). Never invent facts in copy (prices, paper, sizes, turnaround, service area).
 
 **Gallery data schema** (each entry in `galleries.yml`): `name`, `slug`, `description`, `cover` (filename), `cover_thumb` (thumb-relative path or `""`), and `photos` — each with `filename`, `thumb` (`"thumbs/{filename}"` or `""`), `alt`, and optional `width`/`height`. Templates must degrade gracefully when `thumb`, `width`, or `height` are absent.
 
-**Front end:** SCSS partials in `_sass/` compiled from `assets/css/main.scss`. Vanilla JS only in `assets/js/` — no frameworks, no jQuery, no build tools. `scripts/`, `docs/`, `plan.md`, `agent-instructions.md`, and `Photos/` are excluded from the Jekyll build (`_config.yml`).
+**Front end:** SCSS partials in `_sass/` compiled from `assets/css/main.scss`. Vanilla JS only in `assets/js/` — no frameworks, no jQuery, no build tools. `scripts/`, `docs/`, `README.md`, and `Photos/` (plus the git-ignored `.local/`) are excluded from the Jekyll build (`_config.yml`).
+
+**No third-party libraries:** do not add JS or CSS libraries, frameworks, or font imports without explicit owner approval. The homepage hero is a static image with no JS dependency.
 
 ## Design System
 
@@ -61,7 +69,7 @@ node scripts/auth-helper.js     # One-time OAuth flow to obtain the refresh toke
 - **Typography:** Playfair Display (headings), Lato (body) via Google Fonts. Never add font imports without explicit request.
 - **Mobile-first:** styles default to mobile, scale up via min-width media queries. Breakpoints 576/768/1024/1200px in `_sass/_variables.scss`.
 - Always use the CSS variables in `_sass/_variables.scss` for colors, spacing, fonts. SCSS uses BEM-lite naming (`.gallery-item`, `.gallery-caption`).
-- JavaScript uses IIFEs to avoid polluting global scope (exception: `window.openLightbox`). No inline styles except dynamic "Coming Soon" placeholders.
+- JavaScript uses IIFEs to avoid polluting global scope (no globals). No inline styles except Liquid-driven custom properties (`--reveal-i` stagger).
 - Use `loading="lazy"` on gallery/below-fold images and semantic HTML with ARIA labels on interactive elements.
 
 ## Hard Constraints
@@ -71,6 +79,13 @@ node scripts/auth-helper.js     # One-time OAuth flow to obtain the refresh toke
 
 ## Reference Docs
 
-- `plan.md` — living backlog of future enhancements (excluded from build). Update checkboxes there as items complete; don't delete lines.
-- `agent-instructions.md` — original design strategy/philosophy for the site.
-- `docs/lightroom-setup.md` — Adobe API credential setup; `docs/google-analytics-setup.md`, `docs/ecommerce-roadmap.md` — guides for backlog items.
+Tracked in git:
+- `README.md` — tech stack overview.
+- `docs/lightroom-setup.md` — Adobe API credential setup; `docs/google-analytics-setup.md` — GA4 guide.
+
+Local-only in `.local/` (git-ignored, not in the repo — may be absent on a fresh clone):
+- `.local/plan.md` — living backlog of future enhancements. Update checkboxes there as items complete; don't delete lines.
+- `.local/agent-instructions.md` — original design strategy/philosophy for the site.
+- `.local/ecommerce-roadmap.md` — guide for the ecommerce backlog item.
+- `.local/image-pipeline.md` — step-by-step guide for adding `sharp` to the sync pipeline (WebP renditions + a proper multi-size favicon set); closes two plan.md §5 items.
+- `.local/hosting-migration.md` — runbook for moving off GitHub Pages to Cloudflare Pages (triggers, DNS cutover, rollback) if/when the plan.md §5 CDN item fires.

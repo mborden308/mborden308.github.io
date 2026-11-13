@@ -1,0 +1,11 @@
+{%- comment -%}
+  One gallery cover card (a list item). Params: gallery, i (reveal stagger index), square (true for studies).
+{%- endcomment -%}
+{%- include gallery-cover.html gallery=include.gallery -%}
+<li><a class="card{% if include.square %} card--square{% endif %}" href="{{ '/' | append: cv_g.slug | append: '/' | relative_url }}" style="--reveal-i: {{ include.i | default: 0 }};">
+    <span class="card__media"><img src="{{ cv_src }}"
+        {%- if cv_srcset != '' %} srcset="{{ cv_srcset }}" sizes="{% if include.square %}(min-width: 1400px) 424px, (min-width: 1024px) 33vw, 50vw{% else %}(min-width: 1400px) 636px, (min-width: 576px) 50vw, 100vw{% endif %}"{% endif %}
+        alt="{{ cv_g.name | escape }}" width="{{ cv_photo.width | default: 800 }}" height="{{ cv_photo.height | default: 600 }}" loading="lazy"></span>
+    <span class="card__title">{{ cv_g.name | escape }}</span>
+    <span class="card__count">{{ cv_g.photos.size }} photograph{% if cv_g.photos.size != 1 %}s{% endif %}</span>
+</a></li>

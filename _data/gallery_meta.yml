@@ -1,0 +1,27 @@
+# Hand-maintained presentation metadata for the galleries. Not generated.
+#
+# Photos, names and alt text still come ONLY from _data/galleries.yml (written by
+# scripts/sync-lightroom.js). This file just says how each gallery is shown:
+#   slug      matches `slug` in galleries.yml
+#   category  landscape | study | portrait   (landscape = large cards, shown first;
+#             study = smaller cards, shown second; portrait = reserved for Services)
+#   cover     optional photo filename from that gallery; overrides the synced cover
+#             (ignored if the file is not in the gallery's photos)
+#
+# The order of the entries below is the display order on Home, Portfolio, the nav and
+# "Next gallery". A gallery missing from this list is still shown, after the listed
+# ones, as landscape. Galleries with no photos are hidden everywhere.
+- slug: boundary-waters
+  category: landscape
+- slug: colorado
+  category: landscape
+  cover: 9f1e418d55f14598849256e380b81bd7.jpg
+- slug: california
+  category: landscape
+- slug: minneapolis
+  category: landscape
+  cover: e44bfaa7d7184bd3862f1ead7c4f9cc9.jpg
+- slug: flowers
+  category: study
+- slug: black-and-white
+  category: study

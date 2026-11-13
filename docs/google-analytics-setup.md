@@ -89,7 +89,7 @@ if (typeof gtag === 'function') {
 onclick="if (typeof gtag === 'function') gtag('event', 'social_click', { platform: 'instagram', location: 'footer' });"
 ```
 
-**Future ecommerce events** (once a sales path from `docs/ecommerce-roadmap.md` is live):
+**Future ecommerce events** (once a sales path from `.local/ecommerce-roadmap.md` is live):
 `view_item` when a print page loads, `select_item` when a "Buy Prints" link is clicked,
 `begin_checkout` if you ever host checkout on-site. These are GA4's standard ecommerce
 event names, so they plug into GA4's built-in ecommerce reports automatically.

@@ -1,61 +1,47 @@
-<header class="site-header" role="banner">
-    <nav class="nav-container" aria-label="Main navigation">
-        <a href="{{ '/' | relative_url }}" class="site-title">Michael Borden Photography</a>
+{%- include gallery-order.html -%}
+{%- assign in_portfolio = false -%}
+{%- if page.url == '/portfolio/' or page.layout == 'gallery' -%}{%- assign in_portfolio = true -%}{%- endif -%}
+<header class="site-header{% if page.url == '/' %} site-header--home{% endif %}" id="siteHeader">
+    <div class="wrap header-inner">
+        <a href="{{ '/' | relative_url }}" class="site-title"><span class="site-title__name">Michael Borden</span> <span class="site-title__sub">Photography</span></a>
 
-        <!-- Desktop Nav -->
-        <ul class="nav-links">
-            <li><a href="{{ '/' | relative_url }}" class="nav-link{% if page.url == '/' %} active{% endif %}"
-                    {% if page.url == '/' %}aria-current="page"{% endif %}>Home</a>
-            </li>
-            {% assign gallery_active = false %}
-            {% for gallery in site.data.galleries %}
-            {% if page.url == '/' | append: gallery.slug | append: '/' %}{% assign gallery_active = true %}{% endif %}
-            {% endfor %}
-            <li class="nav-dropdown" id="galleryDropdown">
-                <button class="nav-link dropdown-toggle{% if gallery_active %} active{% endif %}"
-                    aria-expanded="false" aria-haspopup="true">Galleries</button>
-                <div class="dropdown-menu" role="menu">
-                    {% for gallery in site.data.galleries %}
-                    <a href="{{ '/' | append: gallery.slug | append: '/' | relative_url }}" class="dropdown-item"
-                        role="menuitem"
-                        {% if page.url == '/' | append: gallery.slug | append: '/' %}aria-current="page"{% endif %}>
-                        {{ gallery.name }}
-                        {% if gallery.photos.size == 0 %}<span class="nav-badge">soon</span>{% endif %}
-                    </a>
-                    {% endfor %}
-                </div>
-            </li>
-            <li><a href="{{ '/about/' | relative_url }}"
-                    class="nav-link{% if page.url == '/about/' %} active{% endif %}"
-                    {% if page.url == '/about/' %}aria-current="page"{% endif %}>About</a></li>
-            <li><a href="{{ '/contact/' | relative_url }}"
-                    class="nav-link{% if page.url == '/contact/' %} active{% endif %}"
-                    {% if page.url == '/contact/' %}aria-current="page"{% endif %}>Contact</a></li>
-        </ul>
+        <!-- Desktop nav (disclosure, not a menu) -->
+        <nav class="nav-desktop" aria-label="Main navigation">
+            <ul class="nav-links">
+                <li class="nav-dropdown">
+                    <button type="button" class="nav-link dropdown-toggle{% if in_portfolio %} active{% endif %}" id="galleryToggle"
+                        aria-expanded="false" aria-controls="galleryMenu">Portfolio</button>
+                    <div class="dropdown-menu" id="galleryMenu">
+                        <a class="dropdown-item" href="{{ '/portfolio/' | relative_url }}"{% if page.url == '/portfolio/' %} aria-current="page"{% endif %}>All galleries</a>
+                        {%- for g in gm_all %}
+                        <a class="dropdown-item" href="{{ '/' | append: g.slug | append: '/' | relative_url }}"{% if page.gallery_slug == g.slug %} aria-current="page"{% endif %}>{{ g.name | escape }}</a>
+                        {%- endfor %}
+                    </div>
+                </li>
+                <li><a class="nav-link{% if page.url == '/prints/' %} active{% endif %}" href="{{ '/prints/' | relative_url }}"{% if page.url == '/prints/' %} aria-current="page"{% endif %}>Prints &amp; Licensing</a></li>
+                <li><a class="nav-link{% if page.url == '/services/' %} active{% endif %}" href="{{ '/services/' | relative_url }}"{% if page.url == '/services/' %} aria-current="page"{% endif %}>Services</a></li>
+                <li><a class="nav-link{% if page.url == '/about/' %} active{% endif %}" href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a></li>
+                <li><a class="nav-link{% if page.url == '/contact/' %} active{% endif %}" href="{{ '/contact/' | relative_url }}"{% if page.url == '/contact/' %} aria-current="page"{% endif %}>Contact</a></li>
+            </ul>
+        </nav>
 
-        <!-- Mobile Hamburger -->
-        <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-    </nav>
+        <button type="button" class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
+    </div>
 </header>
 
-<!-- Mobile Menu -->
-<div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
-    <a href="{{ '/' | relative_url }}" class="mobile-link">Home</a>
-    <div class="mobile-divider"></div>
-    <span class="mobile-link">Galleries</span>
-    <div class="mobile-sub-links">
-        {% for gallery in site.data.galleries %}
-        <a href="{{ '/' | append: gallery.slug | append: '/' | relative_url }}" class="mobile-sub-link">
-            {{ gallery.name }}
-            {% if gallery.photos.size == 0 %}<span class="nav-badge">soon</span>{% endif %}
-        </a>
-        {% endfor %}
+<!-- Full-screen mobile menu -->
+<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+    <div class="mobile-menu__inner">
+        <a class="mobile-link" href="{{ '/portfolio/' | relative_url }}"{% if page.url == '/portfolio/' %} aria-current="page"{% endif %}>Portfolio</a>
+        <ul class="mobile-sub">
+            {%- for g in gm_all %}
+            <li><a href="{{ '/' | append: g.slug | append: '/' | relative_url }}"{% if page.gallery_slug == g.slug %} aria-current="page"{% endif %}>{{ g.name | escape }}</a></li>
+            {%- endfor %}
+        </ul>
+        <a class="mobile-link" href="{{ '/prints/' | relative_url }}"{% if page.url == '/prints/' %} aria-current="page"{% endif %}>Prints &amp; Licensing</a>
+        <a class="mobile-link" href="{{ '/services/' | relative_url }}"{% if page.url == '/services/' %} aria-current="page"{% endif %}>Services</a>
+        <a class="mobile-link" href="{{ '/about/' | relative_url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>About</a>
+        <a class="mobile-link" href="{{ '/contact/' | relative_url }}"{% if page.url == '/contact/' %} aria-current="page"{% endif %}>Contact</a>
+        <a class="mobile-email" href="mailto:{{ site.social.email }}">{{ site.social.email }}</a>
     </div>
-    <div class="mobile-divider"></div>
-    <a href="{{ '/about/' | relative_url }}" class="mobile-link">About</a>
-    <a href="{{ '/contact/' | relative_url }}" class="mobile-link">Contact</a>
-</div>
+</nav>

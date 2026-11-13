@@ -1,0 +1,28 @@
+{%- comment -%}
+  Landscape + Studies card sections, shared by Home and Portfolio. Param: wide (studies go three-up from 768px).
+{%- endcomment -%}
+{%- include gallery-order.html -%}
+{%- if gm_landscape.size > 0 %}
+<section class="section section--tight" aria-labelledby="landscapeHead">
+    <div class="wrap">
+        <h2 class="eyebrow" id="landscapeHead">Landscape</h2>
+        <ul class="cards cards--landscape">
+            {%- for g in gm_landscape %}
+            {% include gallery-card.html gallery=g i=forloop.index0 %}
+            {%- endfor %}
+        </ul>
+    </div>
+</section>
+{%- endif %}
+{%- if gm_study.size > 0 %}
+<section class="section section--tight" aria-labelledby="studiesHead">
+    <div class="wrap">
+        <h2 class="eyebrow" id="studiesHead">Studies</h2>
+        <ul class="cards cards--studies{% if include.wide %} cards--studies-wide{% endif %}">
+            {%- for g in gm_study %}
+            {% include gallery-card.html gallery=g i=forloop.index0 square=true %}
+            {%- endfor %}
+        </ul>
+    </div>
+</section>
+{%- endif %}

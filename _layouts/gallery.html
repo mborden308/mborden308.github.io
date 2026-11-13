@@ -1,58 +1,63 @@
 ---
 layout: default
 ---
+{% assign gallery_slug = page.gallery_slug %}
+{% assign gallery = site.data.galleries | where: "slug", gallery_slug | first %}
+{% include gallery-order.html %}
+{% assign next_gallery = nil %}
+{% for g in gm_all %}
+{% if g.slug == gallery_slug %}
+{% assign next_index = forloop.index | modulo: gm_all.size %}
+{% assign next_gallery = gm_all[next_index] %}
+{% endif %}
+{% endfor %}
+{% assign gallery_blurb = page.gallery_description | default: gallery.description %}
+
 <script>
     if (typeof gtag === 'function') {
         gtag('event', 'gallery_view', { gallery_name: '{{ page.gallery_title }}' });
     }
 </script>
 
-<div class="gallery-header">
+<div class="wrap">
+    <a class="back-link" href="{{ '/portfolio/' | relative_url }}"><span aria-hidden="true">&larr;</span> Portfolio</a>
     <h1>{{ page.gallery_title }}</h1>
-    {% if page.gallery_description %}
-    <p>{{ page.gallery_description }}</p>
+    {% if gallery_blurb and gallery_blurb != '' %}
+    <p class="gallery-description">{{ gallery_blurb }}</p>
     {% endif %}
-</div>
 
-{% assign gallery_slug = page.gallery_slug %}
-{% assign gallery = null %}
-{% for g in site.data.galleries %}
-{% if g.slug == gallery_slug %}
-{% assign gallery = g %}
-{% break %}
-{% endif %}
-{% endfor %}
+    {% if gallery and gallery.photos.size > 0 %}
+    <p class="eyebrow gallery-count">{{ gallery.photos.size }} photograph{% if gallery.photos.size != 1 %}s{% endif %}</p>
+    <div class="gallery-grid" data-gallery="{{ page.gallery_title | escape }}" data-slug="{{ gallery_slug }}" data-email="{{ site.social.email }}">
+        {% for photo in gallery.photos %}
+        {% assign photo_alt = photo.alt %}
+        {% if photo_alt == blank %}{% assign photo_alt = page.gallery_title | append: " photograph" %}{% endif %}
+        {% assign full_url = '/assets/images/gallery/' | append: gallery_slug | append: '/' | append: photo.filename | relative_url %}
+        {% assign img_src = full_url %}
+        {% assign img_srcset = '' %}
+        {% if photo.thumb and photo.thumb != '' %}
+        {% assign thumb_url = '/assets/images/gallery/' | append: gallery_slug | append: '/' | append: photo.thumb | relative_url %}
+        {% assign img_src = thumb_url %}
+        {% assign img_srcset = thumb_url | append: ' 640w, ' | append: full_url | append: ' 2048w' %}
+        {% endif %}
+        <a class="gallery-item" href="{{ full_url }}" style="--reveal-i: {{ forloop.index0 }};">
+            <img src="{{ img_src }}"
+                {% if img_srcset != '' %}srcset="{{ img_srcset }}" sizes="(min-width: 1400px) 424px, (min-width: 1024px) 33vw, (min-width: 576px) 50vw, 100vw"{% endif %}
+                data-full="{{ full_url }}"
+                alt="{{ photo_alt | escape }}"
+                {% if forloop.index <= 3 %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                width="{{ photo.width | default: 800 }}" height="{{ photo.height | default: 600 }}">
+        </a>
+        {% endfor %}
+    </div>
 
-{% if gallery and gallery.photos.size > 0 %}
-<div class="gallery-grid">
-    {% for photo in gallery.photos %}
-    {% assign full_url = '/assets/images/gallery/' | append: gallery_slug | append: '/' | append: photo.filename | relative_url %}
-    {% assign img_src = full_url %}
-    {% assign img_srcset = '' %}
-    {% if photo.thumb and photo.thumb != '' %}
-    {% assign thumb_url = '/assets/images/gallery/' | append: gallery_slug | append: '/' | append: photo.thumb | relative_url %}
-    {% assign img_src = thumb_url %}
-    {% assign img_srcset = thumb_url | append: ' 640w, ' | append: full_url | append: ' 2048w' %}
-    {% endif %}
-    <div class="gallery-item" onclick="openLightbox({{ forloop.index0 }}, '{{ gallery_slug }}')" role="button"
-        tabindex="0" aria-label="View {{ photo.alt | default: photo.filename }}"
-        onkeydown="if(event.key==='Enter')openLightbox({{ forloop.index0 }}, '{{ gallery_slug }}')"
-        style="--reveal-i: {{ forloop.index0 }};">
-        <img src="{{ img_src }}"
-            {% if img_srcset != '' %}srcset="{{ img_srcset }}" sizes="(min-width: 1024px) 440px, (min-width: 576px) 50vw, 100vw"{% endif %}
-            data-full="{{ full_url }}"
-            alt="{{ photo.alt | default: 'Landscape photograph' }}"
-            {% if forloop.index <= 3 %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
-            width="{{ photo.width | default: 800 }}" height="{{ photo.height | default: 600 }}">
-        {% if photo.caption %}
-        <span class="gallery-caption">{{ photo.caption }}</span>
+    <div class="gallery-end">
+        <a class="btn btn--primary btn--block" href="mailto:{{ site.social.email }}?subject={{ 'Print inquiry: ' | append: page.gallery_title | url_encode | replace: '+', '%20' }}">Inquire about a print from this gallery</a>
+        {% if next_gallery and next_gallery.slug != gallery_slug %}
+        <a class="next-link" href="{{ '/' | append: next_gallery.slug | append: '/' | relative_url }}">Next gallery: {{ next_gallery.name | escape }} <span aria-hidden="true">&rarr;</span></a>
         {% endif %}
     </div>
-    {% endfor %}
-</div>
-{% else %}
-<div class="gallery-empty">
-    <h2>Coming Soon</h2>
+    {% else %}
     <p>New photographs are on their way. Check back soon.</p>
+    {% endif %}
 </div>
-{% endif %}

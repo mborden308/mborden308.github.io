@@ -1,154 +1,122 @@
 // ======================
-// Lightbox Overlay
+// Lightbox — full screen, image fitted to the viewport, controls below
 // ======================
 .lightbox {
     position: fixed;
     inset: 0;
-    z-index: 1000;
-    background: $color-overlay;
+    z-index: 200;
     display: none;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    flex-direction: column;
+    background: $color-black;
+    touch-action: pinch-zoom; // swipes are handled in JS; pinch zoom stays available
 
-    @supports (backdrop-filter: blur(8px)) {
-        background: rgba(0, 0, 0, 0.82);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-    }
-
-    &.active {
+    &.is-open {
         display: flex;
-        opacity: 1;
     }
 
-    // Prevent body scroll when lightbox open
-    &.active~* {
-        overflow: hidden;
-    }
-}
+    &__close {
+        position: absolute;
+        top: $space-sm;
+        right: $space-sm;
+        z-index: 1;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        background: rgba($color-bg, 0.7);
 
-// ======================
-// Lightbox Image
-// ======================
-.lightbox-content {
-    position: relative;
-    max-width: 90vw;
-    max-height: 85vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    img {
-        max-width: 90vw;
-        max-height: 80vh;
-        object-fit: contain;
-        border-radius: 2px;
-        user-select: none;
-        -webkit-user-drag: none;
-        opacity: 1;
-        transition: opacity 0.2s ease;
-
-        &.is-loading {
-            opacity: 0;
+        svg {
+            width: 24px;
+            height: 24px;
         }
     }
-}
 
-// ======================
-// Close Button
-// ======================
-.lightbox-close {
-    position: absolute;
-    top: $space-lg;
-    right: $space-lg;
-    background: none;
-    border: none;
-    color: $color-text;
-    font-size: 2rem;
-    cursor: pointer;
-    z-index: 1010;
-    width: 48px;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: color $transition;
-    line-height: 1;
+    &__stage {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 56px 0 $space-sm;
+    }
 
-    &:hover {
+    &__img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+    }
+
+    &__panel {
+        flex: none;
+        padding: $space-sm var(--gutter) unquote('max(12px, env(safe-area-inset-bottom))');
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: $space-xs $space-md;
+        min-height: 2.8em;
+    }
+
+    &__caption {
+        flex: 1 1 12rem;
+        margin: 0;
+        max-width: none;
+        font-size: 0.875rem;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    &__inquire {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: 0.875rem;
         color: $color-accent;
-    }
-}
+        text-underline-offset: 3px;
+        text-decoration: underline;
 
-// ======================
-// Navigation Arrows
-// ======================
-.lightbox-prev,
-.lightbox-next {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    color: $color-text-muted;
-    font-size: 2.5rem;
-    cursor: pointer;
-    z-index: 1010;
-    width: 60px;
-    height: 80px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: color $transition;
-
-    &:hover {
-        color: $color-text;
+        &:hover {
+            color: $color-text;
+        }
     }
 
-    @media (max-width: $bp-sm) {
-        font-size: 1.5rem;
+    &__controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    &__btn {
         width: 44px;
-        height: 60px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border: 1px solid $color-border-strong;
+
+        &:hover {
+            border-color: $color-accent;
+            color: $color-accent;
+        }
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
     }
-}
 
-.lightbox-prev {
-    left: $space-md;
-}
-
-.lightbox-next {
-    right: $space-md;
-}
-
-// ======================
-// Counter
-// ======================
-.lightbox-counter {
-    position: absolute;
-    bottom: $space-lg;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.8rem;
-    color: $color-text-muted;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    font-family: $font-body;
-    z-index: 1010;
-}
-
-// ======================
-// Caption
-// ======================
-.lightbox-caption {
-    position: absolute;
-    bottom: calc(#{$space-lg} + 1.5rem);
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.9rem;
-    color: $color-text-muted;
-    text-align: center;
-    max-width: 80%;
-    z-index: 1010;
+    &__counter {
+        margin: 0;
+        font-size: 0.75rem;
+        line-height: 1.4;
+        letter-spacing: 0.14em;
+        color: $color-text-muted;
+    }
 }
