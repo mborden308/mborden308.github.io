@@ -1,0 +1,21 @@
+{%- comment -%}
+  Builds gs_src / gs_srcset for one photo. Params: dir (gallery folder path), photo.
+  Lightroom sizes (640/1280/2048) limit the LONG edge, so a portrait's real width is smaller;
+  the srcset must list real widths or browsers pick files that are too small.
+{%- endcomment -%}
+{%- assign gs_full = include.dir | append: include.photo.filename | relative_url -%}
+{%- assign gs_src = gs_full -%}
+{%- assign gs_srcset = '' -%}
+{%- if include.photo.thumb and include.photo.thumb != '' -%}
+  {%- assign gs_src = include.dir | append: include.photo.thumb | relative_url -%}
+  {%- assign gs_w = include.photo.width | default: 2048 -%}
+  {%- assign gs_long = include.photo.height | default: 0 | at_least: gs_w -%}
+  {%- assign gs_tw = gs_w | times: 640 | divided_by: gs_long -%}
+  {%- assign gs_srcset = gs_src | append: ' ' | append: gs_tw | append: 'w, ' -%}
+  {%- if include.photo.medium and include.photo.medium != '' -%}
+    {%- assign gs_mw = gs_w | times: 1280 | divided_by: gs_long -%}
+    {%- assign gs_medium = include.dir | append: include.photo.medium | relative_url -%}
+    {%- assign gs_srcset = gs_srcset | append: gs_medium | append: ' ' | append: gs_mw | append: 'w, ' -%}
+  {%- endif -%}
+  {%- assign gs_srcset = gs_srcset | append: gs_full | append: ' ' | append: gs_w | append: 'w' -%}
+{%- endif -%}

@@ -67,30 +67,23 @@ Add these **3 repository secrets**:
 
 ## Step 4: Create Albums in Lightroom
 
-In [Lightroom Web](https://lightroom.adobe.com) or the desktop app, create albums with these **exact names** (must match `scripts/lightroom-config.json`):
+Create albums whose names **exactly** match the `albums` list in `scripts/lightroom-config.json` (for example `Montana`). Each gallery can use two albums:
 
-- `The Great Outdoors`
-- `Office Space`
-- `Wolf of Wall Street`
+| Album | What it does |
+|---|---|
+| `Montana` | The full collection, up to 100 photos |
+| `Montana Highlights` | Optional: up to 10 photos featured on the main gallery page |
 
-Add photos to the albums you want to display on the website.
+Without a Highlights album, the first 10 photos in the main album are featured. Photos in both albums appear only once.
 
 ### Changing Album Names
 
-To change album names or add new ones, edit `scripts/lightroom-config.json`:
-
-```json
-{
-  "The Great Outdoors": "the-great-outdoors",
-  "Office Space": "office-space",
-  "Wolf of Wall Street": "wolf-of-wall-street"
-}
-```
+To change album names or add new ones, edit the `albums` list in `scripts/lightroom-config.json`. Highlights albums are found by name and don't need an entry.
 
 Format: `"Lightroom Album Name": "gallery-slug"`
 
 If you add a new gallery, you also need to:
-1. Create a stub page `pages/galleries/new-gallery.html` with `layout: gallery`, `gallery_title`, the matching `gallery_slug` and a `permalink` (copy an existing stub)
+1. Create a stub page `pages/galleries/new-gallery.html` with `layout: gallery`, `gallery_title`, the matching `gallery_slug` and a `permalink` (copy an existing stub), plus its `new-gallery-all.html` full collection page
 2. Optionally add a line to `_data/gallery_meta.yml` (category, position, cover). The nav and homepage are generated, so `_includes/header.html` needs no edit
 
 ---
@@ -127,6 +120,19 @@ title: Mountain Views
 gallery_title: Mountain Views
 gallery_slug: mountain-views
 permalink: /mountain-views/
+---
+```
+
+And its full collection page, `pages/galleries/mountain-views-all.html`:
+
+```html
+---
+layout: gallery-all
+title: "Mountain Views: Full Collection"
+gallery_title: Mountain Views
+gallery_slug: mountain-views
+permalink: /mountain-views/all/
+sitemap: false
 ---
 ```
 
@@ -188,9 +194,9 @@ If changing the slug, rename the page file in `pages/galleries/` and update fron
 
 ```powershell
 # Delete old page
-Remove-Item pages/galleries/office-space.html
+Remove-Item pages/galleries/office-space.html, pages/galleries/office-space-all.html
 
-# Create new page (pages/galleries/city-life.html):
+# Create both new pages (pages/galleries/city-life.html, plus city-life-all.html as in "Adding a New Gallery"):
 ```
 
 ```html
@@ -245,7 +251,7 @@ git push
 ### 3. Delete the gallery page file
 
 ```powershell
-Remove-Item pages/galleries/office-space.html
+Remove-Item pages/galleries/office-space.html, pages/galleries/office-space-all.html
 ```
 
 ### 4. Remove its line from `_data/gallery_meta.yml` (if it has one)
@@ -296,6 +302,7 @@ This will:
 - Fetch albums and photos from Lightroom
 - Download 2048px renditions to `assets/images/gallery/{slug}/`
 - Download 640px thumbnails to `assets/images/gallery/{slug}/thumbs/`
+- Download 1280px copies of the highlights to `assets/images/gallery/{slug}/medium/`
 - Update `_data/galleries.yml`
 - Remove photos that were deleted from Lightroom
 

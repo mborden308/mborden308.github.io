@@ -1,6 +1,6 @@
 {%- include gallery-order.html -%}
 {%- assign in_portfolio = false -%}
-{%- if page.url == '/portfolio/' or page.layout == 'gallery' -%}{%- assign in_portfolio = true -%}{%- endif -%}
+{%- if page.url == '/portfolio/' or page.gallery_slug -%}{%- assign in_portfolio = true -%}{%- endif -%}
 <header class="site-header{% if page.url == '/' %} site-header--home{% endif %}" id="siteHeader">
     <div class="wrap header-inner">
         <a href="{{ '/' | relative_url }}" class="site-title"><span class="site-title__name">Michael Borden</span> <span class="site-title__sub">Photography</span></a>

@@ -10,10 +10,11 @@
 {%- unless cv_photo -%}{%- assign cv_photo = cv_g.photos | where: "filename", cv_g.cover | first -%}{%- endunless -%}
 {%- assign cv_file = cv_photo.filename | default: cv_g.cover -%}
 {%- assign cv_dir = '/assets/images/gallery/' | append: cv_g.slug | append: '/' -%}
-{%- assign cv_full = cv_dir | append: cv_file | relative_url -%}
-{%- assign cv_src = cv_full -%}
-{%- assign cv_srcset = '' -%}
-{%- if cv_photo.thumb and cv_photo.thumb != '' -%}
-  {%- assign cv_src = cv_dir | append: cv_photo.thumb | relative_url -%}
-  {%- assign cv_srcset = cv_src | append: ' 640w, ' | append: cv_full | append: ' 2048w' -%}
+{%- if cv_photo -%}
+  {%- include gallery-srcset.html dir=cv_dir photo=cv_photo -%}
+  {%- assign cv_src = gs_src -%}
+  {%- assign cv_srcset = gs_srcset -%}
+{%- else -%}
+  {%- assign cv_src = cv_dir | append: cv_file | relative_url -%}
+  {%- assign cv_srcset = '' -%}
 {%- endif -%}

@@ -127,6 +127,35 @@
     }
 }
 
+// Full collection: small, even squares in reading order, so rows load as you scroll
+.gallery-grid--compact {
+    column-count: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: $space-sm;
+
+    @media (min-width: $bp-sm) {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    @media (min-width: $bp-lg) {
+        grid-template-columns: repeat(4, 1fr);
+        gap: $space-md;
+    }
+
+    .gallery-item {
+        margin-bottom: 0;
+        aspect-ratio: 1;
+        overflow: hidden;
+        background: $color-surface;
+
+        img {
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+}
+
 .gallery-end {
     margin-top: 2rem;
     display: flex;

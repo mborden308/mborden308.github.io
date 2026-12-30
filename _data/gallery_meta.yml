@@ -18,6 +18,10 @@
   cover: 9f1e418d55f14598849256e380b81bd7.jpg
 - slug: california
   category: landscape
+- slug: montana
+  category: landscape
+- slug: seattle
+  category: landscape
 - slug: minneapolis
   category: landscape
   cover: e44bfaa7d7184bd3862f1ead7c4f9cc9.jpg

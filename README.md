@@ -35,6 +35,6 @@ bundle exec jekyll serve   # http://localhost:4000
 
 ## Adding A Gallery
 
-1. Create the Lightroom album and add it to `scripts/lightroom-config.json`.
-2. Add a stub page `pages/galleries/{slug}.html` (copy `minneapolis.html`; keep its `permalink`).
+1. Create the Lightroom album (up to 100 photos) and add it to `scripts/lightroom-config.json`. Optionally create `{Album} Highlights` with the 10 best; otherwise the first 10 are featured.
+2. Add two stub pages, `pages/galleries/{slug}.html` and `{slug}-all.html` (copy the `minneapolis` pair and update the names, slug, descriptions and `permalink`).
 3. Run the sync workflow — it regenerates `_data/galleries.yml`; the nav and homepage update automatically.

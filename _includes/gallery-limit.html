@@ -1,0 +1,12 @@
+{%- comment -%}
+  How a gallery splits between its highlights page and its full collection. Param: slug. Sets:
+    gl_g (gallery), gl_total (all photos), gl_limit (how many are highlights), gl_more (true when
+    the full collection has photos the highlights page does not).
+  The sync writes highlights first, so the highlights are simply the first gl_limit photos.
+  highlight_count is only present when the gallery has a "<name> Highlights" album.
+{%- endcomment -%}
+{%- assign gl_g = site.data.galleries | where: "slug", include.slug | first -%}
+{%- assign gl_total = gl_g.photos.size | default: 0 -%}
+{%- assign gl_limit = gl_g.highlight_count | default: 10 -%}
+{%- assign gl_more = false -%}
+{%- if gl_total > gl_limit -%}{%- assign gl_more = true -%}{%- endif -%}

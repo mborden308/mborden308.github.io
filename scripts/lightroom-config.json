@@ -4,9 +4,15 @@
         "Boundary Waters": "boundary-waters",
         "California": "california",
         "Colorado": "colorado",
+        "Montana": "montana",
+        "Seattle": "seattle",
         "Flowers": "flowers",
         "Black & White": "black-and-white"
     },
+    "highlightsSuffix": " Highlights",
+    "maxHighlights": 10,
+    "maxPhotos": 100,
     "renditionSize": "2048",
+    "mediumSize": "1280",
     "thumbnailSize": "640"
 }

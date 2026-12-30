@@ -1,0 +1,29 @@
+---
+layout: default
+---
+{%- comment -%}Full collection: every photo as a small preview; the large file loads only in the lightbox.{%- endcomment -%}
+{% assign gallery_slug = page.gallery_slug %}
+{% include gallery-limit.html slug=gallery_slug %}
+
+<script>
+    if (typeof gtag === 'function') {
+        gtag('event', 'gallery_view', { gallery_name: '{{ page.gallery_title }} (full collection)' });
+    }
+</script>
+
+<div class="wrap">
+    <a class="back-link" href="{{ '/' | append: gallery_slug | append: '/' | relative_url }}"><span aria-hidden="true">&larr;</span> {{ page.gallery_title | escape }} highlights</a>
+    <h1>{{ page.gallery_title | escape }}: full collection</h1>
+
+    {% if gl_total > 0 %}
+    <p class="eyebrow gallery-count">{{ gl_total }} photograph{% if gl_total != 1 %}s{% endif %}</p>
+    {% include gallery-photos.html gallery=gl_g title=page.gallery_title limit=100 compact=true %}
+
+    <div class="gallery-end">
+        <a class="btn btn--primary btn--block" href="mailto:{{ site.social.email }}?subject={{ 'Print inquiry: ' | append: page.gallery_title | url_encode | replace: '+', '%20' }}">Inquire about a print from this gallery</a>
+        <a class="next-link" href="{{ '/portfolio/' | relative_url }}">All galleries <span aria-hidden="true">&rarr;</span></a>
+    </div>
+    {% else %}
+    <p>New photographs are on their way. Check back soon.</p>
+    {% endif %}
+</div>

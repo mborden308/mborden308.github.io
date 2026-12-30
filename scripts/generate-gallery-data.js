@@ -8,7 +8,7 @@
  * schema consistent if someone ever needs to rebuild it from files already
  * on disk (e.g. recovering from a corrupted data file) — it is not run as
  * part of normal site updates and does not fetch or replace real Lightroom
- * assets.
+ * assets. It lists photos by filename, so highlight order is lost until the next sync.
  *
  * Usage:
  *   node scripts/generate-gallery-data.js
@@ -74,6 +74,7 @@ for (const [albumName, gallerySlug] of Object.entries(config.albums)) {
             return {
                 filename,
                 thumb: fs.existsSync(thumbPath) ? `thumbs/${filename}` : '',
+                medium: fs.existsSync(path.join(galleryDir, 'medium', filename)) ? `medium/${filename}` : '',
                 alt: filenameToAlt(filename, albumName),
                 width: dims ? dims.width : null,
                 height: dims ? dims.height : null,
@@ -99,6 +100,9 @@ for (const [albumName, gallerySlug] of Object.entries(config.albums)) {
         for (const photo of photos) {
             yaml += `    - filename: "${photo.filename}"\n`;
             yaml += `      thumb: "${photo.thumb}"\n`;
+            if (photo.medium) {
+                yaml += `      medium: "${photo.medium}"\n`;
+            }
             yaml += `      alt: "${photo.alt}"\n`;
             if (photo.width && photo.height) {
                 yaml += `      width: ${photo.width}\n`;

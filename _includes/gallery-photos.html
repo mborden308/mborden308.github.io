@@ -1,0 +1,20 @@
+{%- comment -%}
+  The clickable photo grid the lightbox reads. Params: gallery, title, limit (how many photos),
+  compact (true on the full collection: small square previews only, never the larger files).
+{%- endcomment -%}
+{%- assign gp_dir = '/assets/images/gallery/' | append: include.gallery.slug | append: '/' -%}
+<div class="gallery-grid{% if include.compact %} gallery-grid--compact{% endif %}" data-gallery="{{ include.title | escape }}" data-slug="{{ include.gallery.slug }}" data-email="{{ site.social.email }}">
+    {%- for photo in include.gallery.photos limit: include.limit %}
+    {%- assign photo_alt = photo.alt %}
+    {%- if photo_alt == blank %}{% assign photo_alt = include.title | append: " photograph" %}{% endif %}
+    {%- include gallery-srcset.html dir=gp_dir photo=photo %}
+    <a class="gallery-item" href="{{ gs_full }}" style="--reveal-i: {{ forloop.index0 }};">
+        <img src="{{ gs_src }}"
+            {%- if gs_srcset != '' and include.compact != true %} srcset="{{ gs_srcset }}" sizes="(min-width: 1400px) 424px, (min-width: 1024px) 33vw, (min-width: 576px) 50vw, 100vw"{% endif %}
+            data-full="{{ gs_full }}"
+            alt="{{ photo_alt | escape }}"
+            {% if forloop.index <= 3 %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+            width="{{ photo.width | default: 800 }}" height="{{ photo.height | default: 600 }}">
+    </a>
+    {%- endfor %}
+</div>
