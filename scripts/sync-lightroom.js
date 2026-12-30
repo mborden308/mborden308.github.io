@@ -141,9 +141,11 @@ async function refreshAccessToken() {
             res.statusCode === 400 &&
             (parsedErrorBody?.error === 'access_denied' || body.includes('access_denied'))
         ) {
-            console.warn('Lightroom token refresh was denied (access_denied).');
-            console.warn('Sync skipped. Regenerate LIGHTROOM_REFRESH_TOKEN with "node scripts/auth-helper.js" and update the GitHub Actions secret.');
-            return null;
+            throw new Error(
+                'Adobe refused the saved login (access_denied). It has probably expired. ' +
+                'Run "node scripts/auth-helper.js" and update the LIGHTROOM_REFRESH_TOKEN secret. ' +
+                'See "Renewing the Adobe login" in docs/lightroom-setup.md.'
+            );
         }
 
         throw new Error(`Token refresh failed (${res.statusCode}): ${body}`);
@@ -152,10 +154,9 @@ async function refreshAccessToken() {
     const data = JSON.parse(res.body.toString('utf8'));
     console.log('Access token refreshed successfully.');
 
-    // If a new refresh token is returned, log it (user should update GitHub secret)
+    // Never print token values: this repo is public, so its Actions logs are too.
     if (data.refresh_token && data.refresh_token !== REFRESH_TOKEN) {
-        console.log('NOTE: A new refresh token was issued. Update your LIGHTROOM_REFRESH_TOKEN secret.');
-        console.log(`New refresh token: ${data.refresh_token}`);
+        console.log('NOTE: Adobe issued a replacement refresh token. It was not saved, so the login in use will still expire.');
     }
 
     return data.access_token;
@@ -177,8 +178,7 @@ async function main() {
     // 1. Get access token
     const accessToken = await refreshAccessToken();
     if (!accessToken) {
-        console.log('No access token available; exiting without changes.');
-        return;
+        throw new Error('Adobe did not return an access token.');
     }
 
     // 2. Get catalog ID
@@ -269,7 +269,11 @@ async function main() {
             if (!fs.existsSync(destPath)) {
                 console.log(`  Downloading: ${filename}`);
                 const renditionEndpoint = `/v2/catalogs/${catalogId}/assets/${assetId}/renditions/${config.renditionSize}`;
-                await downloadRendition(renditionEndpoint, accessToken, destPath);
+                const downloaded = await downloadRendition(renditionEndpoint, accessToken, destPath);
+                if (!downloaded) {
+                    // Stop before galleries.yml is written, so the site never lists a missing photo
+                    throw new Error(`Could not download ${filename} for "${albumName}".`);
+                }
             } else {
                 console.log(`  Exists: ${filename}`);
             }

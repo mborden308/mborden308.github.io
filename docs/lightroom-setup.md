@@ -295,6 +295,7 @@ This will:
 - Refresh your access token
 - Fetch albums and photos from Lightroom
 - Download 2048px renditions to `assets/images/gallery/{slug}/`
+- Download 640px thumbnails to `assets/images/gallery/{slug}/thumbs/`
 - Update `_data/galleries.yml`
 - Remove photos that were deleted from Lightroom
 
@@ -307,15 +308,21 @@ This will:
 
 ### Option C: Automatic (Default)
 
-The workflow runs automatically every **Sunday at midnight UTC**. No action needed.
+The workflow runs every **Sunday at midnight UTC**, as long as the Adobe login is current (see [Renewing the Adobe login](#renewing-the-adobe-login)). GitHub also turns the schedule off after 60 days without repository activity; re-enable it from the workflow's page in the Actions tab.
 
 ---
 
 ## Troubleshooting
 
-### Refresh token expired
+### Renewing the Adobe login
 
-Adobe refresh tokens expire after 14 days of inactivity. If the sync fails with an auth error, re-run Step 2 to get a new refresh token, then update the `LIGHTROOM_REFRESH_TOKEN` secret in GitHub.
+Adobe refresh tokens expire 14 days after you sign in, by default. Running the sync does not reliably extend this; Adobe has to enable renewal for your Client ID. After it expires, the workflow fails with `access_denied` and nothing on the site changes.
+
+1. Re-run Step 2 to get a new refresh token
+2. Update the `LIGHTROOM_REFRESH_TOKEN` secret in GitHub (Step 3)
+3. Run the workflow manually (Step 5, Option B)
+
+Never paste the token into a file, commit, issue or chat. This repo and its Actions logs are public.
 
 ### "offline_access" error during auth
 
