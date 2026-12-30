@@ -21,6 +21,13 @@
         object-position: 37% center;
     }
 
+    // Same query as the <source> in index.html: the phone image is cropped to keep the tall tree in frame
+    @media (max-width: #{$bp-md - 1px}) and (orientation: portrait) {
+        &__img {
+            object-position: 30% center;
+        }
+    }
+
     &::after {
         content: '';
         position: absolute;

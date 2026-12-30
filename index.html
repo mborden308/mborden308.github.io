@@ -6,9 +6,13 @@ and the energy of city life."
 ---
 
 <section class="hero" aria-labelledby="heroTitle">
-    <img class="hero__img" src="{{ '/assets/images/hero/hero-boundary-waters.jpg' | relative_url }}"
-        alt="Silhouetted trees and shoreline at dusk in the Boundary Waters" width="2048" height="1280"
-        fetchpriority="high">
+    <picture>
+        <source media="(max-width: 767px) and (orientation: portrait)"
+            srcset="{{ '/assets/images/hero/hero-mobile.jpg' | relative_url }}" width="1080" height="1620">
+        <img class="hero__img" src="{{ '/assets/images/hero/hero-boundary-waters.jpg' | relative_url }}"
+            alt="Silhouetted trees and shoreline at dusk in the Boundary Waters" width="2048" height="1280"
+            fetchpriority="high">
+    </picture>
     <div class="wrap hero__content">
         <h1 class="hero__title" id="heroTitle">Michael Borden Photography</h1>
         <p class="hero__tagline">Made in the Midwest</p>
